@@ -1,0 +1,125 @@
+{
+  "sections": {
+    "hero-banner": {
+      "type": "hero-banner",
+      "settings": {
+        "heading": "Enterprise hardware. Ocean-forward mission.",
+        "subheading": "Reef Telecom",
+        "text": "Certified refurbished networking, VoIP, and AI hardware — tested, guaranteed, and shipped fast.",
+        "primary_button": "Shop VoIP phones",
+        "secondary_button": "Browse networking",
+        "height": "large",
+        "overlay_opacity": 40
+      }
+    },
+    "trust-badges": {
+      "type": "trust-badges",
+      "blocks": {
+        "badge-1": { "type": "badge", "settings": { "icon": "shield", "text": "Secure checkout" } },
+        "badge-2": { "type": "badge", "settings": { "icon": "shipping", "text": "Free shipping over $150" } },
+        "badge-3": { "type": "badge", "settings": { "icon": "check", "text": "Certified refurbished" } },
+        "badge-4": { "type": "badge", "settings": { "icon": "phone", "text": "Expert support" } }
+      },
+      "block_order": ["badge-1", "badge-2", "badge-3", "badge-4"]
+    },
+    "brand-logo-bar": {
+      "type": "brand-logo-bar",
+      "settings": {
+        "heading": "Trusted brands we carry"
+      },
+      "blocks": {
+        "brand-1": { "type": "brand", "settings": { "name": "Cisco" } },
+        "brand-2": { "type": "brand", "settings": { "name": "Polycom" } },
+        "brand-3": { "type": "brand", "settings": { "name": "Yealink" } },
+        "brand-4": { "type": "brand", "settings": { "name": "Juniper" } },
+        "brand-5": { "type": "brand", "settings": { "name": "Plantronics" } },
+        "brand-6": { "type": "brand", "settings": { "name": "Dell" } }
+      },
+      "block_order": ["brand-1", "brand-2", "brand-3", "brand-4", "brand-5", "brand-6"]
+    },
+    "category-cards": {
+      "type": "category-cards",
+      "settings": {
+        "heading": "Shop by category",
+        "subheading": "Enterprise-grade hardware for every need"
+      },
+      "blocks": {
+        "card-1": { "type": "card", "settings": { "title": "VoIP phones" } },
+        "card-2": { "type": "card", "settings": { "title": "Networking" } },
+        "card-3": { "type": "card", "settings": { "title": "Transceivers" } },
+        "card-4": { "type": "card", "settings": { "title": "AI hardware" } }
+      },
+      "block_order": ["card-1", "card-2", "card-3", "card-4"]
+    },
+    "featured-collection": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Best sellers",
+        "products_to_show": 4,
+        "columns": "4",
+        "show_vendor": true,
+        "enable_quick_add": true
+      }
+    },
+    "value-propositions": {
+      "type": "value-propositions",
+      "settings": {
+        "heading": "Why Reef Telecom?"
+      },
+      "blocks": {
+        "prop-1": { "type": "prop", "settings": { "icon": "shield", "heading": "Certified refurbished", "text": "Every product tested and graded to enterprise standards with warranty coverage." } },
+        "prop-2": { "type": "prop", "settings": { "icon": "check", "heading": "Ocean-forward mission", "text": "Every purchase reduces e-waste and supports reef restoration." } },
+        "prop-3": { "type": "prop", "settings": { "icon": "star", "heading": "Enterprise-grade quality", "text": "Same brands and performance as new, at a fraction of the price." } },
+        "prop-4": { "type": "prop", "settings": { "icon": "phone", "heading": "Expert support", "text": "Real humans who know enterprise telecom inside and out." } }
+      },
+      "block_order": ["prop-1", "prop-2", "prop-3", "prop-4"]
+    },
+    "mission-story": {
+      "type": "mission-story",
+      "settings": {
+        "subheading": "Our mission",
+        "heading": "Technology that protects the reef",
+        "button_label": "Learn about our mission",
+        "layout": "image-left"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What our customers say"
+      },
+      "blocks": {
+        "testimonial-1": { "type": "testimonial", "settings": { "quote": "Reef Telecom saved us thousands on our office phone system. Every handset arrived tested and in perfect condition.", "author": "John D.", "role": "IT Director, Law Firm", "rating": 5 } },
+        "testimonial-2": { "type": "testimonial", "settings": { "quote": "The Cisco switches we ordered were indistinguishable from new. Great prices and fast shipping.", "author": "Sarah M.", "role": "Network Admin, Hospital", "rating": 5 } },
+        "testimonial-3": { "type": "testimonial", "settings": { "quote": "Love the mission behind the business. Quality refurbished hardware AND ocean conservation? Sign us up.", "author": "Mike R.", "role": "CTO, Education", "rating": 5 } }
+      },
+      "block_order": ["testimonial-1", "testimonial-2", "testimonial-3"]
+    },
+    "blog-posts": {
+      "type": "blog-posts",
+      "settings": {
+        "heading": "Latest from the blog",
+        "posts_to_show": 3
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "Stay in the loop",
+        "subheading": "Get the latest deals, product updates, and ocean conservation news delivered to your inbox."
+      }
+    }
+  },
+  "order": [
+    "hero-banner",
+    "trust-badges",
+    "brand-logo-bar",
+    "category-cards",
+    "featured-collection",
+    "value-propositions",
+    "mission-story",
+    "testimonials",
+    "blog-posts",
+    "newsletter"
+  ]
+}

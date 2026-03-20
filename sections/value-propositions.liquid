@@ -1,0 +1,133 @@
+<section class="value-propositions section-spacing bg-seafoam">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="value-propositions__header text-center animate-fade-in">
+        <h2>{{ section.settings.heading }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="text-muted">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="value-propositions__grid grid grid--{{ section.blocks.size | at_most: 4 }}">
+      {%- for block in section.blocks -%}
+        <div class="value-prop animate-fade-in" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != blank -%}
+            <div class="value-prop__icon">
+              {% render 'icon', name: block.settings.icon, size: 32 %}
+            </div>
+          {%- endif -%}
+          {%- if block.settings.heading != blank -%}
+            <h3 class="value-prop__title">{{ block.settings.heading }}</h3>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <p class="value-prop__text text-muted">{{ block.settings.text }}</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.value_propositions.name",
+  "tag": "section",
+  "class": "value-propositions-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.value_propositions.heading",
+      "default": "Why Reef Telecom?"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.value_propositions.subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "prop",
+      "name": "t:blocks.value_prop.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Shield" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "check", "label": "Check" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Value proposition"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Describe the value you provide to your customers."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "t:sections.value_propositions.name",
+      "blocks": [
+        { "type": "prop", "settings": { "icon": "shield", "heading": "Certified refurbished", "text": "Every product tested and graded to enterprise standards with warranty coverage." } },
+        { "type": "prop", "settings": { "icon": "check", "heading": "Ocean-forward mission", "text": "Every purchase reduces e-waste and supports reef restoration." } },
+        { "type": "prop", "settings": { "icon": "star", "heading": "Enterprise-grade quality", "text": "Same brands and performance as new, at a fraction of the price." } },
+        { "type": "prop", "settings": { "icon": "phone", "heading": "Expert support", "text": "Real humans who know enterprise telecom inside and out." } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.value-propositions__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.value-propositions__header h2 {
+  margin-bottom: var(--space-sm);
+}
+
+.value-prop {
+  text-align: center;
+  padding: var(--space-xl);
+}
+
+.value-prop__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background-color: rgba(0, 180, 216, 0.1);
+  color: var(--color-accent-teal);
+  margin-bottom: var(--space-lg);
+}
+
+.value-prop__title {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-sm);
+}
+
+.value-prop__text {
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+{% endstylesheet %}

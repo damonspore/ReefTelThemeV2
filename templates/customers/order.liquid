@@ -1,0 +1,267 @@
+<style>
+  .order-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .order-page__header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .order-page__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-teal);
+    font-weight: 600;
+    margin-bottom: var(--space-md);
+  }
+
+  .order-page__back:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .order-page__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    align-items: center;
+    margin-top: var(--space-sm);
+  }
+
+  .order-page__date {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .order-page__badge {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  .order-page__badge--financial {
+    background-color: var(--color-bg-seafoam);
+    color: var(--color-accent-teal-hover);
+  }
+
+  .order-page__badge--fulfillment {
+    background-color: var(--color-bg-sand);
+    color: var(--color-text);
+  }
+
+  .order-page__section {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .order-page__section-title {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .order-page__table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .order-page__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+  }
+
+  .order-page__table th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-bg-sand);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .order-page__table td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  .order-page__line-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .order-page__line-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  .order-page__line-title {
+    font-weight: 600;
+  }
+
+  .order-page__line-variant {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .order-page__addresses {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  @media screen and (max-width: 749px) {
+    .order-page__addresses {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .order-page__address-card {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+  }
+
+  .order-page__address-card h3 {
+    font-size: var(--font-size-base);
+    margin-bottom: var(--space-sm);
+  }
+
+  .order-page__totals {
+    max-width: 360px;
+    margin-left: auto;
+  }
+
+  .order-page__totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .order-page__totals-row--total {
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    border-top: 2px solid var(--color-heading);
+    padding-top: var(--space-md);
+    margin-top: var(--space-sm);
+  }
+</style>
+
+<div class="order-page">
+  <div class="order-page__header">
+    <a href="{{ routes.account_url }}" class="order-page__back">&larr; {{ 'customer.account.title' | t }}</a>
+    <h1>{{ 'customer.orders.order_number' | t: number: order.name }}</h1>
+    <div class="order-page__meta">
+      <span class="order-page__date">{{ order.created_at | date: '%B %d, %Y' }}</span>
+      <span class="order-page__badge order-page__badge--financial">{{ order.financial_status_label }}</span>
+      {%- if order.fulfillment_status_label -%}
+        <span class="order-page__badge order-page__badge--fulfillment">{{ order.fulfillment_status_label }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="order-page__section">
+    <div class="order-page__table-wrapper">
+      <table class="order-page__table">
+        <thead>
+          <tr>
+            <th>{{ 'products.product.description' | t }}</th>
+            <th>{{ 'products.product.sku' | t }}</th>
+            <th>{{ 'products.product.price' | t }}</th>
+            <th>{{ 'products.product.quantity' | t }}</th>
+            <th>{{ 'customer.orders.total' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for line_item in order.line_items -%}
+            <tr>
+              <td>
+                <div class="order-page__line-item">
+                  {%- if line_item.image -%}
+                    <img
+                      src="{{ line_item.image | image_url: width: 120 }}"
+                      alt="{{ line_item.title | escape }}"
+                      class="order-page__line-image"
+                      width="60"
+                      height="60"
+                      loading="lazy"
+                    >
+                  {%- endif -%}
+                  <div>
+                    <p class="order-page__line-title">{{ line_item.title }}</p>
+                    {%- if line_item.variant_title != blank -%}
+                      <p class="order-page__line-variant">{{ line_item.variant_title }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </td>
+              <td>{{ line_item.sku | default: '—' }}</td>
+              <td>{{ line_item.original_price | money }}</td>
+              <td>{{ line_item.quantity }}</td>
+              <td>{{ line_item.final_line_price | money }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="order-page__section">
+    <div class="order-page__totals">
+      <div class="order-page__totals-row">
+        <span>{{ 'cart.subtotal' | t }}</span>
+        <span>{{ order.line_items_subtotal_price | money }}</span>
+      </div>
+
+      {%- for shipping_method in order.shipping_methods -%}
+        <div class="order-page__totals-row">
+          <span>{{ shipping_method.title }}</span>
+          <span>{{ shipping_method.price | money }}</span>
+        </div>
+      {%- endfor -%}
+
+      {%- for tax_line in order.tax_lines -%}
+        <div class="order-page__totals-row">
+          <span>{{ tax_line.title }} ({{ tax_line.rate_percentage }}%)</span>
+          <span>{{ tax_line.price | money }}</span>
+        </div>
+      {%- endfor -%}
+
+      <div class="order-page__totals-row order-page__totals-row--total">
+        <span>{{ 'customer.orders.total' | t }}</span>
+        <span>{{ order.total_price | money }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-page__section">
+    <div class="order-page__addresses">
+      {%- if order.shipping_address -%}
+        <div class="order-page__address-card">
+          <h3>Shipping address</h3>
+          <p>{{ order.shipping_address | format_address }}</p>
+        </div>
+      {%- endif -%}
+
+      {%- if order.billing_address -%}
+        <div class="order-page__address-card">
+          <h3>Billing address</h3>
+          <p>{{ order.billing_address | format_address }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

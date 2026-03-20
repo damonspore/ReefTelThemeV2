@@ -1,0 +1,205 @@
+<section class="contact-form section-spacing">
+  <div class="page-width">
+    <div class="contact-form__wrapper">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="contact-form__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="contact-form__subheading text-muted">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      {% form 'contact' %}
+        {%- if form.posted_successfully? -%}
+          <div class="contact-form__success" role="alert">
+            <p>{{ 'contact.success' | t }}</p>
+          </div>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="contact-form__errors" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        <div class="contact-form__fields">
+          <div class="contact-form__field">
+            <label for="ContactName-{{ section.id }}" class="contact-form__label">
+              {{ 'contact.name' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="ContactName-{{ section.id }}"
+              name="contact[{{ 'contact.name' | t }}]"
+              value="{{ form.name }}"
+              required
+              autocomplete="name"
+              class="contact-form__input"
+            >
+          </div>
+
+          <div class="contact-form__field">
+            <label for="ContactEmail-{{ section.id }}" class="contact-form__label">
+              {{ 'contact.email' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <input
+              type="email"
+              id="ContactEmail-{{ section.id }}"
+              name="contact[email]"
+              value="{{ form.email }}"
+              required
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              class="contact-form__input"
+            >
+          </div>
+
+          <div class="contact-form__field">
+            <label for="ContactPhone-{{ section.id }}" class="contact-form__label">
+              {{ 'contact.phone' | t }}
+            </label>
+            <input
+              type="tel"
+              id="ContactPhone-{{ section.id }}"
+              name="contact[{{ 'contact.phone' | t }}]"
+              value="{{ form.phone }}"
+              autocomplete="tel"
+              class="contact-form__input"
+            >
+          </div>
+
+          <div class="contact-form__field contact-form__field--full">
+            <label for="ContactMessage-{{ section.id }}" class="contact-form__label">
+              {{ 'contact.message' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="ContactMessage-{{ section.id }}"
+              name="contact[{{ 'contact.message' | t }}]"
+              required
+              rows="6"
+              class="contact-form__input contact-form__textarea"
+            >{{ form.body }}</textarea>
+          </div>
+
+          <div class="contact-form__field contact-form__field--full">
+            <button type="submit" class="btn btn--primary btn--large contact-form__submit">
+              {{ 'contact.submit' | t }}
+            </button>
+          </div>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.contact_form.name",
+  "tag": "section",
+  "class": "contact-form-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.contact_form.heading",
+      "default": "Get in touch"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.contact_form.subheading",
+      "default": "Have a question about enterprise hardware or bulk pricing? We're here to help."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.contact_form.name"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.contact-form__wrapper {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.contact-form__heading {
+  text-align: center;
+  margin-bottom: var(--space-sm);
+}
+
+.contact-form__subheading {
+  text-align: center;
+  margin-bottom: var(--space-2xl);
+}
+
+.contact-form__success {
+  padding: var(--space-md) var(--space-lg);
+  background-color: rgba(16, 185, 129, 0.1);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  color: var(--color-success);
+  font-weight: 500;
+  margin-bottom: var(--space-lg);
+}
+
+.contact-form__errors {
+  padding: var(--space-md) var(--space-lg);
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  margin-bottom: var(--space-lg);
+}
+
+.contact-form__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+.contact-form__field--full {
+  grid-column: 1 / -1;
+}
+
+.contact-form__label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+
+.contact-form__input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  transition: border-color var(--duration-fast) var(--ease-out);
+  background-color: var(--color-bg);
+}
+
+.contact-form__input:focus {
+  outline: none;
+  border-color: var(--color-accent-teal);
+  box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.15);
+}
+
+.contact-form__textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.contact-form__submit {
+  width: 100%;
+}
+
+@media screen and (max-width: 749px) {
+  .contact-form__fields {
+    grid-template-columns: 1fr;
+  }
+}
+{% endstylesheet %}

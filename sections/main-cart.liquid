@@ -1,0 +1,292 @@
+<div class="cart-page section-spacing">
+  <div class="page-width">
+    {% render 'breadcrumbs' %}
+
+    <h1 class="cart-page__title">{{ 'cart.title' | t }}</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" id="CartPageForm" class="cart-page__form">
+        <table class="cart-page__table">
+          <thead class="cart-page__thead">
+            <tr>
+              <th colspan="2">{{ 'products.product.description' | t }}</th>
+              <th>{{ 'products.product.price' | t }}</th>
+              <th>{{ 'products.product.quantity' | t }}</th>
+              <th>{{ 'cart.subtotal' | t }}</th>
+              <th class="visually-hidden">{{ 'cart.remove' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for item in cart.items -%}
+              <tr class="cart-page__item">
+                <td class="cart-page__item-image">
+                  <a href="{{ item.url }}">
+                    {%- if item.image -%}
+                      <img
+                        src="{{ item.image | image_url: width: 200 }}"
+                        alt="{{ item.title | escape }}"
+                        width="100"
+                        height="100"
+                        loading="lazy"
+                      >
+                    {%- endif -%}
+                  </a>
+                </td>
+                <td class="cart-page__item-info">
+                  <a href="{{ item.url }}" class="cart-page__item-title">{{ item.product.title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="cart-page__item-variant text-muted">{{ item.variant.title }}</p>
+                  {%- endunless -%}
+                  {%- if item.selling_plan_allocation -%}
+                    <p class="cart-page__item-plan text-muted">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                  {%- endif -%}
+                </td>
+                <td class="cart-page__item-price">
+                  {{ item.original_price | money }}
+                  {%- if item.original_price != item.final_price -%}
+                    <s class="text-muted">{{ item.original_price | money }}</s>
+                    <span class="text-coral">{{ item.final_price | money }}</span>
+                  {%- endif -%}
+                </td>
+                <td class="cart-page__item-quantity">
+                  <div class="cart-page__quantity">
+                    <label for="CartQuantity-{{ forloop.index }}" class="visually-hidden">
+                      {{ 'products.product.quantity' | t }}
+                    </label>
+                    <input
+                      type="number"
+                      id="CartQuantity-{{ forloop.index }}"
+                      class="form-input cart-page__quantity-input"
+                      name="updates[]"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      aria-label="{{ 'products.product.quantity' | t }}"
+                    >
+                  </div>
+                </td>
+                <td class="cart-page__item-line-price">
+                  {{ item.final_line_price | money }}
+                </td>
+                <td class="cart-page__item-remove">
+                  <a href="{{ item.url_to_remove }}" class="cart-page__remove-btn" aria-label="{{ 'general.accessibility.remove_item' | t }}">
+                    {% render 'icon', name: 'close', size: 18 %}
+                  </a>
+                </td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+
+        <div class="cart-page__footer">
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            <div class="cart-page__discounts">
+              {%- for discount in cart.cart_level_discount_applications -%}
+                <div class="cart-page__discount">
+                  <span>{{ discount.title }}</span>
+                  <span>-{{ discount.total_allocated_amount | money }}</span>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          <div class="cart-page__subtotal">
+            <span class="cart-page__subtotal-label">{{ 'cart.subtotal' | t }}</span>
+            <span class="cart-page__subtotal-value">{{ cart.total_price | money }}</span>
+          </div>
+          <p class="cart-page__note text-muted">{{ 'cart.shipping_note' | t }}</p>
+          <div class="cart-page__actions">
+            <button type="submit" name="update" class="btn btn--outline">{{ 'cart.title' | t }}</button>
+            <button type="submit" name="checkout" class="btn btn--primary btn--large">{{ 'cart.checkout' | t }}</button>
+          </div>
+        </div>
+      </form>
+    {%- else -%}
+      <div class="cart-page__empty">
+        <p>{{ 'cart.empty' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--secondary">{{ 'cart.continue_shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_cart.name",
+  "tag": "section",
+  "class": "main-cart-section",
+  "settings": []
+}
+{% endschema %}
+
+{% stylesheet %}
+.cart-page__title {
+  margin-bottom: var(--space-2xl);
+}
+
+.cart-page__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-2xl);
+}
+
+.cart-page__thead th {
+  text-align: left;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cart-page__item td {
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.cart-page__item-image img {
+  border-radius: var(--radius-md);
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.cart-page__item-title {
+  font-weight: 600;
+  display: block;
+  margin-bottom: var(--space-xs);
+}
+
+.cart-page__item-title:hover {
+  color: var(--color-accent-teal);
+}
+
+.cart-page__item-variant {
+  font-size: var(--font-size-sm);
+}
+
+.cart-page__item-plan {
+  font-size: var(--font-size-xs);
+}
+
+.cart-page__quantity-input {
+  width: 64px;
+  text-align: center;
+  padding: var(--space-sm);
+}
+
+.cart-page__remove-btn {
+  display: inline-flex;
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.cart-page__remove-btn:hover {
+  color: var(--color-error);
+}
+
+.cart-page__footer {
+  max-width: 400px;
+  margin-left: auto;
+}
+
+.cart-page__discounts {
+  margin-bottom: var(--space-md);
+}
+
+.cart-page__discount {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-teal);
+  margin-bottom: var(--space-xs);
+}
+
+.cart-page__subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-sm);
+}
+
+.cart-page__subtotal-label {
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+}
+
+.cart-page__subtotal-value {
+  font-weight: 700;
+  font-size: var(--font-size-xl);
+}
+
+.cart-page__note {
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.cart-page__actions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.cart-page__actions .btn {
+  flex: 1;
+}
+
+.cart-page__empty {
+  text-align: center;
+  padding: var(--space-4xl) 0;
+}
+
+.cart-page__empty p {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-lg);
+}
+
+@media screen and (max-width: 749px) {
+  .cart-page__thead {
+    display: none;
+  }
+
+  .cart-page__table,
+  .cart-page__table tbody,
+  .cart-page__table tr,
+  .cart-page__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cart-page__item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: var(--space-sm) var(--space-md);
+    padding: var(--space-lg) 0;
+  }
+
+  .cart-page__item td {
+    padding: 0;
+    border: none;
+  }
+
+  .cart-page__item-image {
+    grid-row: span 3;
+  }
+
+  .cart-page__item-image img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .cart-page__item-remove {
+    position: absolute;
+    right: 0;
+  }
+
+  .cart-page__footer {
+    max-width: none;
+  }
+}
+{% endstylesheet %}

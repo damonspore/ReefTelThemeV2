@@ -1,0 +1,346 @@
+{%- paginate search.results by 12 -%}
+<div class="search-page section-spacing">
+  <div class="page-width">
+    {% render 'breadcrumbs' %}
+
+    <div class="search-page__header">
+      <h1 class="search-page__title">{{ 'general.search.submit' | t }}</h1>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
+        <div class="search-page__input-wrapper">
+          <input
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'general.search.placeholder' | t }}"
+            class="form-input search-page__input"
+            aria-label="{{ 'general.search.placeholder' | t }}"
+            data-search-input
+          >
+          <button type="submit" class="btn btn--secondary search-page__submit">
+            {% render 'icon', name: 'search', size: 20 %}
+            <span>{{ 'general.search.submit' | t }}</span>
+          </button>
+        </div>
+        <div class="search-page__predictive" data-search-results></div>
+      </form>
+    </div>
+
+    {%- if search.performed -%}
+      {%- if search.results_count > 0 -%}
+        <p class="search-page__count text-muted">
+          {{ 'general.search.results_count' | t: count: search.results_count, query: search.terms }}
+        </p>
+
+        {%- assign product_results = search.results | where: 'object_type', 'product' -%}
+        {%- assign article_results = search.results | where: 'object_type', 'article' -%}
+        {%- assign page_results = search.results | where: 'object_type', 'page' -%}
+
+        {%- if product_results.size > 0 -%}
+          <div class="search-page__section">
+            <h2 class="search-page__section-title">{{ 'general.search.products' | t }}</h2>
+            <div class="search-page__grid grid grid--4">
+              {%- for item in product_results -%}
+                <div class="search-page__product animate-fade-in" style="--animation-delay: {{ forloop.index | times: 50 }}ms">
+                  {% render 'product-card', product: item, show_vendor: true %}
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if article_results.size > 0 -%}
+          <div class="search-page__section">
+            <h2 class="search-page__section-title">{{ 'general.search.articles' | t }}</h2>
+            <ul class="search-page__list" role="list">
+              {%- for item in article_results -%}
+                <li class="search-page__list-item">
+                  <a href="{{ item.url }}" class="search-page__list-link">
+                    <h3 class="search-page__list-heading">{{ item.title }}</h3>
+                    {%- if item.excerpt != blank -%}
+                      <p class="search-page__list-excerpt text-muted">{{ item.excerpt | strip_html | truncatewords: 30 }}</p>
+                    {%- endif -%}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if page_results.size > 0 -%}
+          <div class="search-page__section">
+            <h2 class="search-page__section-title">{{ 'general.search.pages' | t }}</h2>
+            <ul class="search-page__list" role="list">
+              {%- for item in page_results -%}
+                <li class="search-page__list-item">
+                  <a href="{{ item.url }}" class="search-page__list-link">
+                    <h3 class="search-page__list-heading">{{ item.title }}</h3>
+                    {%- if item.content != blank -%}
+                      <p class="search-page__list-excerpt text-muted">{{ item.content | strip_html | truncatewords: 30 }}</p>
+                    {%- endif -%}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="search-page__pagination" aria-label="{{ 'general.pagination.page' | t: number: paginate.current_page }}">
+            <ul class="search-page__pagination-list">
+              {%- if paginate.previous -%}
+                <li>
+                  <a href="{{ paginate.previous.url }}" class="btn btn--outline btn--small" aria-label="{{ 'general.pagination.previous' | t }}">
+                    {{ 'general.pagination.previous' | t }}
+                  </a>
+                </li>
+              {%- endif -%}
+
+              {%- for part in paginate.parts -%}
+                <li>
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" class="search-page__pagination-link">{{ part.title }}</a>
+                  {%- else -%}
+                    <span class="search-page__pagination-link search-page__pagination-link--current" aria-current="page">{{ part.title }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+
+              {%- if paginate.next -%}
+                <li>
+                  <a href="{{ paginate.next.url }}" class="btn btn--outline btn--small" aria-label="{{ 'general.pagination.next' | t }}">
+                    {{ 'general.pagination.next' | t }}
+                  </a>
+                </li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+
+      {%- else -%}
+        <div class="search-page__empty text-center">
+          <p class="search-page__empty-text">
+            {{ 'general.search.no_results' | t: query: search.terms }}
+          </p>
+          <p class="search-page__empty-suggestion text-muted">{{ 'general.search.suggestions' | t }}</p>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "class": "main-search-section"
+}
+{% endschema %}
+
+{% stylesheet %}
+.search-page__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.search-page__title {
+  margin-bottom: var(--space-lg);
+}
+
+.search-page__form {
+  position: relative;
+  max-width: 640px;
+}
+
+.search-page__input-wrapper {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.search-page__input {
+  flex: 1;
+}
+
+.search-page__predictive {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: none;
+}
+
+.search-page__predictive.is-active {
+  display: block;
+}
+
+.search-page__count {
+  margin-bottom: var(--space-2xl);
+  font-size: var(--font-size-sm);
+}
+
+.search-page__section {
+  margin-bottom: var(--space-3xl);
+}
+
+.search-page__section-title {
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.search-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.search-page__list-item {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.search-page__list-item:hover {
+  border-color: var(--color-accent-teal);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-page__list-heading {
+  font-size: var(--font-size-base);
+  margin-bottom: var(--space-xs);
+}
+
+.search-page__list-excerpt {
+  font-size: var(--font-size-sm);
+}
+
+.search-page__empty {
+  padding: var(--space-4xl) 0;
+}
+
+.search-page__empty-text {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-sm);
+}
+
+.search-page__pagination {
+  margin-top: var(--space-2xl);
+  text-align: center;
+}
+
+.search-page__pagination-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.search-page__pagination-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.search-page__pagination-link:hover {
+  background-color: var(--color-bg-sand);
+}
+
+.search-page__pagination-link--current {
+  background-color: var(--color-accent-teal);
+  color: #FFFFFF;
+}
+
+.predictive-search__section {
+  padding: var(--space-sm) 0;
+}
+
+.predictive-search__section-title {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: var(--space-xs) var(--space-md);
+}
+
+.predictive-search__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.predictive-search__item:hover,
+.predictive-search__item.is-active {
+  background-color: var(--color-bg-sand);
+}
+
+.predictive-search__image {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.predictive-search__image-placeholder {
+  width: 40px;
+  height: 40px;
+  background: var(--color-bg-sand);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.predictive-search__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.predictive-search__item-title {
+  font-weight: 600;
+}
+
+.predictive-search__item-price {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.predictive-search__footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-sm) var(--space-md);
+  text-align: center;
+}
+
+.predictive-search__view-all {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-accent-teal);
+  text-decoration: none;
+}
+
+.predictive-search__view-all:hover {
+  color: var(--color-accent-teal-hover);
+}
+{% endstylesheet %}

@@ -1,0 +1,53 @@
+{%- liquid
+  assign position = section.settings.position | default: 'below'
+-%}
+
+{%- if section.settings.content != blank -%}
+  <div class="collection-seo-content section-spacing collection-seo-content--{{ position }}">
+    <div class="page-width">
+      <div class="rte">
+        {{ section.settings.content }}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.collection_seo_content.name",
+  "tag": "section",
+  "class": "collection-seo-content-section",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "t:sections.collection_seo_content.content"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:sections.collection_seo_content.position",
+      "options": [
+        { "value": "above", "label": "t:sections.collection_seo_content.position_above" },
+        { "value": "below", "label": "t:sections.collection_seo_content.position_below" }
+      ],
+      "default": "below"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_seo_content.name"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.collection-seo-content--above {
+  padding-bottom: 0;
+}
+
+.collection-seo-content--below {
+  padding-top: 0;
+}
+{% endstylesheet %}

@@ -1,0 +1,220 @@
+{%- liquid
+  assign overlay_opacity = section.settings.overlay_opacity | divided_by: 100.0
+  assign height_class = section.settings.height | default: 'large'
+-%}
+
+<section class="hero hero--{{ height_class }} section-{{ section.id }}">
+  {%- if section.settings.image != blank -%}
+    <div class="hero__media">
+      {% render 'responsive-image',
+        image: section.settings.image,
+        sizes: '100vw',
+        loading: 'eager',
+        fetchpriority: 'high',
+        class: 'hero__image'
+      %}
+    </div>
+  {%- endif -%}
+
+  <div class="hero__overlay" style="opacity: {{ overlay_opacity }}"></div>
+
+  <div class="hero__content page-width text-{{ section.settings.text_alignment | default: 'center' }}">
+    {%- if section.settings.subheading != blank -%}
+      <p class="hero__subheading">{{ section.settings.subheading }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h1 class="hero__heading">{{ section.settings.heading }}</h1>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <p class="hero__text">{{ section.settings.text }}</p>
+    {%- endif -%}
+    <div class="hero__buttons">
+      {%- if section.settings.primary_button != blank -%}
+        <a href="{{ section.settings.primary_link | default: '#' }}" class="btn btn--primary btn--large">
+          {{ section.settings.primary_button }}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.secondary_button != blank -%}
+        <a href="{{ section.settings.secondary_link | default: '#' }}" class="btn btn--outline btn--large" style="color: #fff; border-color: rgba(255,255,255,0.4)">
+          {{ section.settings.secondary_button }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "tag": "section",
+  "class": "hero-section",
+  "limit": 2,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.hero.image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.hero.heading",
+      "default": "Enterprise hardware. Ocean-forward mission."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.hero.subheading",
+      "default": "Reef Telecom"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "Certified refurbished networking, VoIP, and AI hardware — tested, guaranteed, and shipped fast."
+    },
+    {
+      "type": "text",
+      "id": "primary_button",
+      "label": "t:sections.hero.primary_button",
+      "default": "Shop VoIP phones"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "t:sections.hero.primary_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button",
+      "label": "t:sections.hero.secondary_button",
+      "default": "Browse networking"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "t:sections.hero.secondary_link"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.hero.overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "default": 40,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.hero.height",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "full", "label": "Full screen" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "t:sections.hero.text_alignment",
+      "default": "center"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero.name"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, #0D2137 50%, #0A3D5C 100%);
+}
+
+.hero--small { min-height: 40vh; }
+.hero--medium { min-height: 55vh; }
+.hero--large { min-height: 70vh; }
+.hero--full { min-height: 100vh; }
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10, 22, 40, 0.9) 0%, rgba(10, 22, 40, 0.3) 100%);
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  color: #FFFFFF;
+  max-width: 720px;
+  padding: var(--space-3xl) var(--space-lg);
+}
+
+.text-center .hero__content {
+  margin: 0 auto;
+}
+
+.hero__subheading {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-accent-teal);
+  margin-bottom: var(--space-md);
+}
+
+.hero__heading {
+  font-size: var(--font-size-5xl);
+  color: #FFFFFF;
+  margin-bottom: var(--space-lg);
+  line-height: 1.1;
+}
+
+.hero__text {
+  font-size: var(--font-size-lg);
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: var(--space-xl);
+  line-height: 1.6;
+}
+
+.hero__buttons {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.text-center .hero__buttons {
+  justify-content: center;
+}
+
+@media screen and (max-width: 749px) {
+  .hero__heading { font-size: var(--font-size-2xl); }
+  .hero__text { font-size: var(--font-size-base); }
+  .hero--large { min-height: 55vh; }
+  .hero--full { min-height: 80vh; }
+  .hero__buttons { flex-direction: column; align-items: stretch; }
+}
+{% endstylesheet %}

@@ -1,0 +1,35 @@
+{
+  "sections": {
+    "seo-content-above": {
+      "type": "collection-seo-content",
+      "settings": {
+        "position": "above"
+      }
+    },
+    "main-collection": {
+      "type": "main-collection",
+      "settings": {
+        "products_per_page": 12,
+        "columns": "4",
+        "show_vendor": true,
+        "enable_quick_add": true
+      }
+    },
+    "seo-content-below": {
+      "type": "collection-seo-content",
+      "settings": {
+        "position": "below"
+      }
+    },
+    "faq-accordion": {
+      "type": "faq-accordion",
+      "settings": {}
+    }
+  },
+  "order": [
+    "seo-content-above",
+    "main-collection",
+    "seo-content-below",
+    "faq-accordion"
+  ]
+}

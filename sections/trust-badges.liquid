@@ -1,0 +1,94 @@
+<section class="trust-badges">
+  <div class="page-width">
+    <div class="trust-badges__grid">
+      {%- for block in section.blocks -%}
+        <div class="trust-badge" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != blank -%}
+            <span class="trust-badge__icon">{% render 'icon', name: block.settings.icon, size: 20 %}</span>
+          {%- endif -%}
+          <span class="trust-badge__text">{{ block.settings.text }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.trust_badges.name",
+  "tag": "section",
+  "class": "trust-badges-section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "t:blocks.trust_badge.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Shield" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "check", "label": "Check" },
+            { "value": "star", "label": "Star" },
+            { "value": "phone", "label": "Phone" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Trust badge"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "t:sections.trust_badges.name",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "shield", "text": "Secure checkout" } },
+        { "type": "badge", "settings": { "icon": "shipping", "text": "Free shipping over $150" } },
+        { "type": "badge", "settings": { "icon": "check", "text": "Certified refurbished" } },
+        { "type": "badge", "settings": { "icon": "phone", "text": "Expert support" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.trust-badges {
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.trust-badges__grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+}
+
+.trust-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.trust-badge__icon {
+  color: var(--color-accent-teal);
+  display: flex;
+}
+
+.trust-badge__text {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+{% endstylesheet %}

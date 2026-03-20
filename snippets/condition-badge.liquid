@@ -1,0 +1,21 @@
+{% doc %}
+  Renders a product condition badge (New, Certified Refurbished, Open Box).
+
+  @param {object} product - Shopify product object (reads metafield custom.condition)
+
+  @example
+  {% render 'condition-badge', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign condition = product.metafields.custom.condition.value | default: 'new'
+-%}
+
+{%- case condition -%}
+  {%- when 'new' -%}
+    <span class="badge badge--new">{{ 'products.product.condition_new' | t }}</span>
+  {%- when 'refurbished' -%}
+    <span class="badge badge--refurbished">{{ 'products.product.condition_refurbished' | t }}</span>
+  {%- when 'open_box' -%}
+    <span class="badge badge--refurbished">{{ 'products.product.condition_open_box' | t }}</span>
+{%- endcase -%}

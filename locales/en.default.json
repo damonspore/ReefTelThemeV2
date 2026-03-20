@@ -1,0 +1,298 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Skip to content",
+      "close": "Close",
+      "open_menu": "Open menu",
+      "close_menu": "Close menu",
+      "open_cart": "Open cart",
+      "close_cart": "Close cart",
+      "loading": "Loading",
+      "quantity": "Quantity",
+      "increase_quantity": "Increase quantity",
+      "decrease_quantity": "Decrease quantity",
+      "remove_item": "Remove item",
+      "slider_previous": "Previous slide",
+      "slider_next": "Next slide"
+    },
+    "breadcrumbs": {
+      "home": "Home"
+    },
+    "search": {
+      "placeholder": "Search products, brands...",
+      "submit": "Search",
+      "no_results": "No results found for \"{{ query }}\"",
+      "results_count": "{{ count }} results for \"{{ query }}\"",
+      "suggestions": "Suggestions",
+      "products": "Products",
+      "pages": "Pages",
+      "articles": "Articles"
+    },
+    "social": {
+      "share_on_facebook": "Share on Facebook",
+      "share_on_twitter": "Share on X",
+      "share_on_linkedin": "Share on LinkedIn",
+      "copy_link": "Copy link",
+      "link_copied": "Link copied"
+    },
+    "newsletter": {
+      "email_placeholder": "Enter your email",
+      "subscribe": "Subscribe",
+      "success": "Thank you for subscribing!",
+      "heading": "Stay in the loop",
+      "subheading": "Get the latest deals, product updates, and ocean conservation news."
+    },
+    "password": {
+      "store_coming_soon": "Our store is coming soon. Stay tuned!"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{ number }}",
+      "load_more": "Load more"
+    }
+  },
+  "header": {
+    "menu": "Menu",
+    "cart": "Cart",
+    "account": "Account",
+    "search": "Search",
+    "log_in": "Log in",
+    "log_out": "Log out"
+  },
+  "footer": {
+    "copyright": "© {{ year }} {{ shop_name }}. All rights reserved.",
+    "payment_methods": "Payment methods",
+    "sustainability": "Committed to ocean conservation and e-waste reduction"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "buy_now": "Buy it now",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity",
+      "description": "Description",
+      "specifications": "Specifications",
+      "compatibility": "Compatibility",
+      "shipping_returns": "Shipping & returns",
+      "warranty": "Warranty",
+      "condition": "Condition",
+      "condition_new": "New",
+      "condition_refurbished": "Certified refurbished",
+      "condition_open_box": "Open box",
+      "price": "Price",
+      "regular_price": "Regular price",
+      "sale_price": "Sale price",
+      "save": "Save {{ amount }}",
+      "save_percent": "Save {{ percent }}%",
+      "from_price": "From {{ price }}",
+      "sku": "SKU",
+      "vendor": "Brand",
+      "type": "Type",
+      "view_details": "View details",
+      "quick_add": "Quick add",
+      "ships_within": "Ships within 1-2 business days",
+      "in_stock": "In stock",
+      "low_stock": "Low stock",
+      "out_of_stock": "Out of stock"
+    },
+    "recommendations": {
+      "heading": "You may also like",
+      "complementary": "Complete your setup"
+    },
+    "recently_viewed": {
+      "heading": "Recently viewed"
+    },
+    "reviews": {
+      "heading": "Customer reviews",
+      "write_review": "Write a review",
+      "rating": "{{ rating }} out of 5 stars",
+      "count": "{{ count }} reviews"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "all": "All products",
+    "filter": "Filter",
+    "sort": "Sort by",
+    "sort_best_selling": "Best selling",
+    "sort_price_asc": "Price, low to high",
+    "sort_price_desc": "Price, high to low",
+    "sort_newest": "Newest",
+    "sort_az": "Alphabetically, A-Z",
+    "sort_za": "Alphabetically, Z-A",
+    "product_count": "{{ count }} products",
+    "clear_filters": "Clear all",
+    "no_products": "No products match your filters",
+    "load_more": "Load more products"
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty",
+    "continue_shopping": "Continue shopping",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "shipping_note": "Shipping and taxes calculated at checkout",
+    "free_shipping_goal": "You're {{ amount }} away from free shipping!",
+    "free_shipping_achieved": "You've qualified for free shipping!",
+    "remove": "Remove",
+    "upsell_heading": "Complete your setup"
+  },
+  "blogs": {
+    "article": {
+      "read_more": "Read more",
+      "by_author": "By {{ author }}",
+      "published_on": "Published on {{ date }}",
+      "back_to_blog": "Back to {{ blog_title }}",
+      "share": "Share this article",
+      "tags": "Tags",
+      "related_articles": "Related articles",
+      "table_of_contents": "Table of contents"
+    }
+  },
+  "contact": {
+    "heading": "Get in touch",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "message": "Message",
+    "submit": "Send message",
+    "success": "Thank you for your message. We'll get back to you shortly."
+  },
+  "customer": {
+    "account": {
+      "title": "My account",
+      "orders": "Order history",
+      "addresses": "Addresses",
+      "details": "Account details",
+      "no_orders": "You haven't placed any orders yet."
+    },
+    "login": {
+      "title": "Log in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "forgot_password": "Forgot your password?",
+      "create_account": "Create account",
+      "guest_title": "Continue as guest"
+    },
+    "register": {
+      "title": "Create account",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create"
+    },
+    "orders": {
+      "order_number": "Order {{ number }}",
+      "date": "Date",
+      "status": "Status",
+      "total": "Total",
+      "view_order": "View order"
+    },
+    "reset_password": {
+      "title": "Reset your password",
+      "email": "Email",
+      "submit": "Submit",
+      "success": "We've sent you an email with a link to reset your password."
+    },
+    "activate_account": {
+      "title": "Activate your account",
+      "password": "Password",
+      "confirm_password": "Confirm password",
+      "submit": "Activate"
+    }
+  },
+  "sections": {
+    "hero": {
+      "name": "Hero banner"
+    },
+    "announcement_bar": {
+      "name": "Announcement bar"
+    },
+    "featured_collection": {
+      "name": "Featured collection"
+    },
+    "brand_logo_bar": {
+      "name": "Brand logo bar"
+    },
+    "category_cards": {
+      "name": "Category cards"
+    },
+    "value_propositions": {
+      "name": "Value propositions"
+    },
+    "mission_story": {
+      "name": "Mission story"
+    },
+    "testimonials": {
+      "name": "Testimonials"
+    },
+    "blog_posts": {
+      "name": "Blog posts"
+    },
+    "newsletter": {
+      "name": "Newsletter"
+    },
+    "trust_badges": {
+      "name": "Trust badges"
+    },
+    "rich_text": {
+      "name": "Rich text"
+    },
+    "image_with_text": {
+      "name": "Image with text"
+    },
+    "faq_accordion": {
+      "name": "FAQ"
+    },
+    "product": {
+      "name": "Product",
+      "show_vendor": "Show vendor",
+      "show_sku": "Show SKU",
+      "enable_sticky_atc": "Enable sticky add to cart"
+    },
+    "product_recommendations": {
+      "name": "Product recommendations",
+      "products_to_show": "Products to show"
+    },
+    "recently_viewed": {
+      "name": "Recently viewed"
+    },
+    "video_embed": {
+      "name": "Video"
+    },
+    "comparison_table": {
+      "name": "Comparison table"
+    },
+    "stats_counter": {
+      "name": "Stats counter"
+    },
+    "contact_form": {
+      "name": "Contact form"
+    },
+    "custom_liquid": {
+      "name": "Custom Liquid"
+    },
+    "collection_seo_content": {
+      "name": "SEO content"
+    },
+    "main_collection": {
+      "name": "Collection products"
+    },
+    "main_cart": {
+      "name": "Cart"
+    }
+  },
+  "faq": {
+    "heading": "Frequently asked questions"
+  },
+  "404": {
+    "title": "Page not found",
+    "subtext": "The page you're looking for doesn't exist or has been moved.",
+    "search": "Try searching instead",
+    "back_home": "Back to homepage"
+  }
+}

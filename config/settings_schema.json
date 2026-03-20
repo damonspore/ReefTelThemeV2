@@ -1,0 +1,221 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Reef Telecom",
+    "theme_version": "2.0.0",
+    "theme_author": "Reef Telecom",
+    "theme_documentation_url": "https://github.com/ReefTelecom/ReefTelThemeV2",
+    "theme_support_url": "https://reeftel.com/contact"
+  },
+  {
+    "name": "t:settings_schema.colors.name",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.primary"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_dark",
+        "label": "t:settings_schema.colors.primary_dark",
+        "default": "#0A1628"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_teal",
+        "label": "t:settings_schema.colors.accent_teal",
+        "default": "#00B4D8"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_coral",
+        "label": "t:settings_schema.colors.accent_coral",
+        "default": "#FF6B6B"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.backgrounds"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_sand",
+        "label": "t:settings_schema.colors.bg_sand",
+        "default": "#F8F9FA"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_seafoam",
+        "label": "t:settings_schema.colors.bg_seafoam",
+        "default": "#E0F7FA"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.text_colors"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "t:settings_schema.colors.text_primary",
+        "default": "#1A1A2E"
+      },
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "t:settings_schema.colors.text_muted",
+        "default": "#6B7280"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "t:settings_schema.colors.border",
+        "default": "#E5E7EB"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.typography.name",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:settings_schema.typography.headings"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "label": "t:settings_schema.typography.heading_font",
+        "default": "dm_sans_n7"
+      },
+      {
+        "type": "range",
+        "id": "heading_scale",
+        "label": "t:settings_schema.typography.heading_scale",
+        "min": 80,
+        "max": 150,
+        "step": 5,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.typography.body"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "t:settings_schema.typography.body_font",
+        "default": "inter_n4"
+      },
+      {
+        "type": "range",
+        "id": "body_scale",
+        "label": "t:settings_schema.typography.body_scale",
+        "min": 80,
+        "max": 130,
+        "step": 5,
+        "default": 100,
+        "unit": "%"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.layout.name",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "t:settings_schema.layout.page_width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "default": 1280,
+        "unit": "px"
+      },
+      {
+        "type": "range",
+        "id": "section_spacing",
+        "label": "t:settings_schema.layout.section_spacing",
+        "min": 20,
+        "max": 100,
+        "step": 4,
+        "default": 60,
+        "unit": "px"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.social.name",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:settings_schema.social.accounts"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook",
+        "placeholder": "https://facebook.com/reeftelecom"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram",
+        "placeholder": "https://instagram.com/reeftelecom"
+      },
+      {
+        "type": "text",
+        "id": "social_twitter",
+        "label": "X (Twitter)",
+        "placeholder": "https://x.com/reeftelecom"
+      },
+      {
+        "type": "text",
+        "id": "social_linkedin",
+        "label": "LinkedIn",
+        "placeholder": "https://linkedin.com/company/reeftelecom"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube",
+        "placeholder": "https://youtube.com/@reeftelecom"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.cart.name",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "t:settings_schema.cart.type",
+        "options": [
+          { "value": "drawer", "label": "t:settings_schema.cart.drawer" },
+          { "value": "page", "label": "t:settings_schema.cart.page" }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_free_shipping_bar",
+        "label": "t:settings_schema.cart.show_free_shipping_bar",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_threshold",
+        "label": "t:settings_schema.cart.free_shipping_threshold",
+        "default": 150
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.favicon.name",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "t:settings_schema.favicon.image"
+      }
+    ]
+  }
+]

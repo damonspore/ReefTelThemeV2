@@ -1,0 +1,116 @@
+<div class="page-404 section-spacing">
+  <div class="page-width">
+    <div class="page-404__content text-center">
+      <h1 class="page-404__title">{{ '404.title' | t }}</h1>
+      <p class="page-404__text text-muted">{{ '404.subtext' | t }}</p>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="page-404__search-form">
+        <div class="page-404__search-wrapper">
+          <input
+            type="search"
+            name="q"
+            placeholder="{{ 'general.search.placeholder' | t }}"
+            class="form-input page-404__search-input"
+            aria-label="{{ 'general.search.placeholder' | t }}"
+          >
+          <button type="submit" class="btn btn--secondary">
+            {{ 'general.search.submit' | t }}
+          </button>
+        </div>
+      </form>
+
+      <a href="{{ routes.root_url }}" class="btn btn--outline page-404__home-link">
+        {{ '404.back_home' | t }}
+      </a>
+
+      {%- if linklists['main-menu'].links.size > 0 -%}
+        <div class="page-404__popular">
+          <p class="page-404__popular-heading">{{ '404.search' | t }}</p>
+          <ul class="page-404__popular-list" role="list">
+            {%- for link in linklists['main-menu'].links limit: 6 -%}
+              <li>
+                <a href="{{ link.url }}" class="page-404__popular-link">{{ link.title }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "404 page",
+  "tag": "section",
+  "class": "main-404-section"
+}
+{% endschema %}
+
+{% stylesheet %}
+.page-404__content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-3xl) 0;
+}
+
+.page-404__title {
+  margin-bottom: var(--space-md);
+}
+
+.page-404__text {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+.page-404__search-form {
+  margin-bottom: var(--space-lg);
+}
+
+.page-404__search-wrapper {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.page-404__search-input {
+  flex: 1;
+}
+
+.page-404__home-link {
+  margin-bottom: var(--space-3xl);
+}
+
+.page-404__popular {
+  margin-top: var(--space-3xl);
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.page-404__popular-heading {
+  font-weight: 600;
+  margin-bottom: var(--space-md);
+}
+
+.page-404__popular-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.page-404__popular-link {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition: border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.page-404__popular-link:hover {
+  border-color: var(--color-accent-teal);
+  color: var(--color-accent-teal);
+}
+{% endstylesheet %}

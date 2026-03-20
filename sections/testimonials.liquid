@@ -1,0 +1,148 @@
+<section class="testimonials section-spacing">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="testimonials__header text-center animate-fade-in">
+        <h2>{{ section.settings.heading }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="text-muted">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="testimonials__grid grid grid--3">
+      {%- for block in section.blocks -%}
+        <blockquote class="testimonial-card animate-fade-in" {{ block.shopify_attributes }}>
+          <div class="testimonial-card__stars" aria-label="{{ 'products.reviews.rating' | t: rating: block.settings.rating }}">
+            {%- for i in (1..5) -%}
+              {%- if i <= block.settings.rating -%}
+                {% render 'icon', name: 'star', size: 16 %}
+              {%- else -%}
+                {% render 'icon', name: 'star-empty', size: 16 %}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <p class="testimonial-card__quote">{{ block.settings.quote }}</p>
+          <footer class="testimonial-card__author">
+            <cite class="testimonial-card__name">{{ block.settings.author }}</cite>
+            {%- if block.settings.role != blank -%}
+              <span class="testimonial-card__role text-muted">{{ block.settings.role }}</span>
+            {%- endif -%}
+          </footer>
+        </blockquote>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.testimonials.name",
+  "tag": "section",
+  "class": "testimonials-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.testimonials.heading",
+      "default": "What our customers say"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.testimonials.subheading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "t:blocks.testimonial.name",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Reef Telecom saved us thousands on our office phone system. Every handset arrived tested and in perfect condition."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "John D."
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Role / Company",
+          "default": "IT Director, Law Firm"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "t:sections.testimonials.name",
+      "blocks": [
+        { "type": "testimonial" },
+        { "type": "testimonial", "settings": { "quote": "The Cisco switches we ordered were indistinguishable from new. Great prices and fast shipping.", "author": "Sarah M.", "role": "Network Admin, Hospital" } },
+        { "type": "testimonial", "settings": { "quote": "Love the mission behind the business. Quality refurbished hardware AND ocean conservation? Sign us up.", "author": "Mike R.", "role": "CTO, Education" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.testimonials__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.testimonials__header h2 {
+  margin-bottom: var(--space-sm);
+}
+
+.testimonial-card {
+  background-color: var(--color-bg-sand);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.testimonial-card__stars {
+  display: flex;
+  gap: 2px;
+  color: #F59E0B;
+}
+
+.testimonial-card__quote {
+  font-size: var(--font-size-base);
+  line-height: 1.7;
+  flex: 1;
+}
+
+.testimonial-card__author {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.testimonial-card__name {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.testimonial-card__role {
+  font-size: var(--font-size-xs);
+}
+{% endstylesheet %}

@@ -1,0 +1,109 @@
+<section class="recently-viewed section-spacing" data-recently-viewed>
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="recently-viewed__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    <div class="recently-viewed__grid product-grid grid grid--4" data-recently-viewed-grid>
+      {%- comment -%} Products injected via JS {%- endcomment -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.recently_viewed.name",
+  "tag": "section",
+  "class": "recently-viewed-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Recently viewed"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.recently-viewed__heading {
+  margin-bottom: var(--space-2xl);
+}
+
+.recently-viewed[hidden] {
+  display: none;
+}
+{% endstylesheet %}
+
+{% javascript %}
+(function () {
+  const STORAGE_KEY = 'reeftel:recently-viewed';
+  const MAX_PRODUCTS = 8;
+
+  const section = document.querySelector('[data-recently-viewed]');
+  const grid = document.querySelector('[data-recently-viewed-grid]');
+  if (!section || !grid) return;
+
+  function getViewedHandles() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHandle(handle) {
+    const handles = getViewedHandles().filter((h) => h !== handle);
+    handles.unshift(handle);
+    if (handles.length > MAX_PRODUCTS) handles.length = MAX_PRODUCTS;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(handles));
+    } catch { /* storage full or disabled */ }
+  }
+
+  const productForm = document.querySelector('[data-product-form]');
+  if (productForm) {
+    const handle = productForm.dataset.productHandle;
+    if (handle) saveHandle(handle);
+  }
+
+  const handles = getViewedHandles();
+  const currentHandle = productForm ? productForm.dataset.productHandle : null;
+  const filtered = handles.filter((h) => h !== currentHandle).slice(0, 4);
+
+  if (filtered.length === 0) {
+    section.hidden = true;
+    return;
+  }
+
+  const requests = filtered.map((handle) =>
+    fetch(`/products/${handle}?section_id=${section.closest('.shopify-section').id.replace('shopify-section-', '')}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(res.status);
+        return res.text();
+      })
+      .catch(() => null)
+  );
+
+  Promise.all(requests).then((results) => {
+    let hasProducts = false;
+    for (const html of results) {
+      if (!html) continue;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const card = doc.querySelector('[data-product-card]');
+      if (card) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'animate-fade-in';
+        wrapper.appendChild(card);
+        grid.appendChild(wrapper);
+        hasProducts = true;
+      }
+    }
+    if (!hasProducts) {
+      section.hidden = true;
+    }
+  });
+})();
+{% endjavascript %}

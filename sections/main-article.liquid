@@ -1,0 +1,331 @@
+{%- liquid
+  assign show_author = section.settings.show_author
+  assign show_date = section.settings.show_date
+  assign show_tags = section.settings.show_tags
+  assign show_sharing = section.settings.show_sharing
+-%}
+
+{% render 'breadcrumbs' %}
+
+<article class="main-article section-spacing" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="page-width">
+    <header class="main-article__header">
+      <h1 class="main-article__title" itemprop="headline">{{ article.title }}</h1>
+
+      {%- if show_author or show_date -%}
+        <div class="main-article__meta">
+          {%- if show_author -%}
+            <span class="main-article__author" itemprop="author" itemscope itemtype="https://schema.org/Person">
+              <span itemprop="name">{{ 'blogs.article.by_author' | t: author: article.author }}</span>
+            </span>
+          {%- endif -%}
+          {%- if show_date -%}
+            <time class="main-article__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}" itemprop="datePublished">
+              {{ 'blogs.article.published_on' | t: date: article.published_at | date: format: 'abbreviated_date' }}
+            </time>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- if article.image != blank -%}
+      <figure class="main-article__hero">
+        {% render 'responsive-image',
+          image: article.image,
+          sizes: '(min-width: 990px) 900px, 100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'main-article__hero-image'
+        %}
+      </figure>
+    {%- endif -%}
+
+    <div class="main-article__body">
+      <div class="main-article__content rte" itemprop="articleBody">
+        {{ article.content }}
+      </div>
+
+      {%- if show_tags and article.tags.size > 0 -%}
+        <div class="main-article__tags">
+          <span class="main-article__tags-label">{{ 'blogs.article.tags' | t }}:</span>
+          {%- for tag in article.tags -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="main-article__tag">{{ tag }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if show_sharing -%}
+        <div class="main-article__sharing">
+          <span class="main-article__sharing-label">{{ 'blogs.article.share' | t }}</span>
+          <div class="main-article__sharing-buttons">
+            <a
+              href="https://www.facebook.com/sharer/sharer.php?u={{ article.url | prepend: shop.url | url_encode }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="main-article__share-btn"
+              aria-label="{{ 'general.social.share_on_facebook' | t }}"
+            >
+              {% render 'icon', name: 'facebook', size: 20 %}
+            </a>
+            <a
+              href="https://twitter.com/intent/tweet?url={{ article.url | prepend: shop.url | url_encode }}&text={{ article.title | url_encode }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="main-article__share-btn"
+              aria-label="{{ 'general.social.share_on_twitter' | t }}"
+            >
+              {% render 'icon', name: 'twitter', size: 20 %}
+            </a>
+            <a
+              href="https://www.linkedin.com/sharing/share-offsite/?url={{ article.url | prepend: shop.url | url_encode }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="main-article__share-btn"
+              aria-label="{{ 'general.social.share_on_linkedin' | t }}"
+            >
+              {% render 'icon', name: 'linkedin', size: 20 %}
+            </a>
+            <button
+              class="main-article__share-btn"
+              data-copy-link="{{ article.url | prepend: shop.url }}"
+              aria-label="{{ 'general.social.copy_link' | t }}"
+            >
+              {% render 'icon', name: 'mail', size: 20 %}
+            </button>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <nav class="main-article__nav" aria-label="Article navigation">
+      {%- if blog.previous_article -%}
+        <a href="{{ blog.previous_article }}" class="main-article__nav-link main-article__nav-link--prev">
+          <span class="main-article__nav-direction">← {{ 'general.pagination.previous' | t }}</span>
+          <span class="main-article__nav-title">{{ blog.previous_article.title }}</span>
+        </a>
+      {%- else -%}
+        <span></span>
+      {%- endif -%}
+
+      {%- if blog.next_article -%}
+        <a href="{{ blog.next_article }}" class="main-article__nav-link main-article__nav-link--next">
+          <span class="main-article__nav-direction">{{ 'general.pagination.next' | t }} →</span>
+          <span class="main-article__nav-title">{{ blog.next_article.title }}</span>
+        </a>
+      {%- endif -%}
+    </nav>
+
+    <div class="main-article__back">
+      <a href="{{ blog.url }}" class="btn btn--outline">
+        ← {{ 'blogs.article.back_to_blog' | t: blog_title: blog.title }}
+      </a>
+    </div>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Article",
+  "tag": "section",
+  "class": "main-article-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sharing",
+      "label": "Show sharing buttons",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.main-article__header {
+  max-width: 800px;
+  margin: 0 auto var(--space-2xl);
+  text-align: center;
+}
+
+.main-article__title {
+  margin-bottom: var(--space-md);
+}
+
+.main-article__meta {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.main-article__hero {
+  margin-bottom: var(--space-2xl);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.main-article__hero-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.main-article__body {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.main-article__content {
+  margin-bottom: var(--space-2xl);
+}
+
+.main-article__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--color-border);
+  margin-bottom: var(--space-lg);
+}
+
+.main-article__tags-label {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.main-article__tag {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--color-bg-sand);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.main-article__tag:hover {
+  background-color: var(--color-bg-seafoam);
+}
+
+.main-article__sharing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.main-article__sharing-label {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.main-article__sharing-buttons {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.main-article__share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-sand);
+  color: var(--color-text-muted);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.main-article__share-btn:hover {
+  background-color: var(--color-accent-teal);
+  color: #fff;
+}
+
+.main-article__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+  max-width: 800px;
+  margin: var(--space-2xl) auto;
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.main-article__nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.main-article__nav-link:hover {
+  background-color: var(--color-bg-sand);
+}
+
+.main-article__nav-link--next {
+  text-align: right;
+}
+
+.main-article__nav-direction {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.main-article__nav-title {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.main-article__back {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+@media screen and (max-width: 749px) {
+  .main-article__nav {
+    grid-template-columns: 1fr;
+  }
+
+  .main-article__nav-link--next {
+    text-align: left;
+  }
+}
+{% endstylesheet %}
+
+{% javascript %}
+document.querySelectorAll('[data-copy-link]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const url = btn.getAttribute('data-copy-link');
+    navigator.clipboard.writeText(url).then(function() {
+      btn.classList.add('is-copied');
+      setTimeout(function() {
+        btn.classList.remove('is-copied');
+      }, 2000);
+    });
+  });
+});
+{% endjavascript %}

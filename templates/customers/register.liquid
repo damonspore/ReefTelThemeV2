@@ -1,0 +1,131 @@
+<style>
+  .register-page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .register-page__title {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .register-page__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .register-page__name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  @media screen and (max-width: 479px) {
+    .register-page__name-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .register-page__login {
+    text-align: center;
+    margin-top: var(--space-2xl);
+    font-size: var(--font-size-sm);
+  }
+
+  .register-page__login-link {
+    color: var(--color-accent-teal);
+    font-weight: 600;
+  }
+
+  .register-page__login-link:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .register-page__errors {
+    padding: var(--space-md);
+    background-color: #FEF2F2;
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-md);
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-lg);
+  }
+</style>
+
+<div class="register-page">
+  <h1 class="register-page__title">{{ 'customer.register.title' | t }}</h1>
+
+  {%- if form.errors -%}
+    <div class="register-page__errors" role="alert">
+      {{ form.errors | default_errors }}
+    </div>
+  {%- endif -%}
+
+  {% form 'create_customer' %}
+    <div class="register-page__form">
+      <div class="register-page__name-row">
+        <div class="form-field">
+          <label for="RegisterFirstName" class="form-label">{{ 'customer.register.first_name' | t }}</label>
+          <input
+            type="text"
+            id="RegisterFirstName"
+            name="customer[first_name]"
+            autocomplete="given-name"
+            class="form-input"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="RegisterLastName" class="form-label">{{ 'customer.register.last_name' | t }}</label>
+          <input
+            type="text"
+            id="RegisterLastName"
+            name="customer[last_name]"
+            autocomplete="family-name"
+            class="form-input"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="RegisterEmail" class="form-label">{{ 'customer.register.email' | t }}</label>
+        <input
+          type="email"
+          id="RegisterEmail"
+          name="customer[email]"
+          autocomplete="email"
+          autocapitalize="off"
+          class="form-input"
+          required
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="RegisterPassword" class="form-label">{{ 'customer.register.password' | t }}</label>
+        <input
+          type="password"
+          id="RegisterPassword"
+          name="customer[password]"
+          autocomplete="new-password"
+          class="form-input"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full">
+        {{ 'customer.register.submit' | t }}
+      </button>
+    </div>
+  {% endform %}
+
+  <p class="register-page__login">
+    {{ 'customer.login.title' | t }}?
+    <a href="{{ routes.account_login_url }}" class="register-page__login-link">
+      {{ 'customer.login.submit' | t }}
+    </a>
+  </p>
+</div>

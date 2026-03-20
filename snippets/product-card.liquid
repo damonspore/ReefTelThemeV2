@@ -1,0 +1,79 @@
+{% doc %}
+  Renders a product card with image, title, price, vendor, rating, condition badge, and quick-add.
+
+  @param {object} product - Shopify product object
+  @param {boolean} [show_vendor] - Show vendor name (default: false)
+  @param {boolean} [show_rating] - Show star rating (default: false)
+  @param {boolean} [enable_quick_add] - Show quick add button (default: false)
+
+  @example
+  {% render 'product-card', product: product, show_vendor: true, enable_quick_add: true %}
+{% enddoc %}
+
+<div class="product-card" data-product-card>
+  <a href="{{ product.url }}" class="product-card__link" aria-label="{{ product.title | escape }}">
+    <div class="product-card__image-wrapper">
+      {%- if product.featured_image -%}
+        {% render 'responsive-image',
+          image: product.featured_image,
+          sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw',
+          class: 'product-card__image'
+        %}
+        {%- if product.images.size > 1 -%}
+          <img
+            src="{{ product.images[1] | image_url: width: 600 }}"
+            alt="{{ product.images[1].alt | default: product.title | escape }}"
+            class="product-card__image product-card__image--hover"
+            loading="lazy"
+            width="{{ product.images[1].width }}"
+            height="{{ product.images[1].height }}"
+          >
+        {%- endif -%}
+      {%- else -%}
+        <div class="product-card__placeholder">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+      {%- endif -%}
+
+      {%- comment -%} Badges {%- endcomment -%}
+      <div class="product-card__badges">
+        {%- if product.compare_at_price > product.price -%}
+          {%- assign save_percent = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+          <span class="badge badge--sale">-{{ save_percent }}%</span>
+        {%- endif -%}
+        {%- if product.available == false -%}
+          <span class="badge" style="background: var(--color-text-muted); color: #fff;">{{ 'products.product.sold_out' | t }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="product-card__info">
+      {%- if show_vendor and product.vendor != blank -%}
+        <p class="product-card__vendor text-muted">{{ product.vendor }}</p>
+      {%- endif -%}
+      <h3 class="product-card__title">{{ product.title }}</h3>
+      {%- if show_rating -%}
+        <div class="product-card__rating">
+          {% render 'star-rating', rating: 5 %}
+        </div>
+      {%- endif -%}
+      <div class="product-card__price">
+        {% render 'price', product: product %}
+      </div>
+    </div>
+  </a>
+
+  {%- if enable_quick_add and product.available -%}
+    {%- if product.has_only_default_variant -%}
+      <form method="post" action="/cart/add" class="product-card__quick-add" data-quick-add>
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn btn--secondary btn--small btn--full">
+          {{ 'products.product.quick_add' | t }}
+        </button>
+      </form>
+    {%- else -%}
+      <a href="{{ product.url }}" class="btn btn--outline btn--small btn--full product-card__quick-add">
+        {{ 'products.product.view_details' | t }}
+      </a>
+    {%- endif -%}
+  {%- endif -%}
+</div>

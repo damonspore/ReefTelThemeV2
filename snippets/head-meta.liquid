@@ -1,0 +1,85 @@
+{% doc %}
+  Renders SEO meta tags, Open Graph, and Twitter Card meta.
+  Include in the <head> of layout files.
+
+  @example
+  {% render 'head-meta' %}
+{% enddoc %}
+
+{%- liquid
+  assign page_title_override = page.metafields.custom.seo_title | default: nil
+  assign page_desc_override = page.metafields.custom.seo_description | default: nil
+-%}
+
+<title>
+  {%- if page_title_override != blank -%}
+    {{- page_title_override | escape -}}
+  {%- elsif template == 'index' -%}
+    {{- shop.name -}} — {{ shop.description | truncate: 60 }}
+  {%- else -%}
+    {{- page_title -}} — {{ shop.name }}
+  {%- endif -%}
+</title>
+
+{%- if page_desc_override != blank -%}
+  <meta name="description" content="{{ page_desc_override | escape }}">
+{%- elsif page_description != blank -%}
+  <meta name="description" content="{{ page_description | escape }}">
+{%- endif -%}
+
+<link rel="canonical" href="{{ canonical_url }}">
+
+{%- if template == '404' -%}
+  <meta name="robots" content="noindex, nofollow">
+{%- elsif template contains 'search' -%}
+  <meta name="robots" content="noindex, follow">
+{%- else -%}
+  <meta name="robots" content="index, follow">
+{%- endif -%}
+
+{%- comment -%} Open Graph {%- endcomment -%}
+<meta property="og:site_name" content="{{ shop.name }}">
+<meta property="og:url" content="{{ canonical_url }}">
+
+{%- if template == 'product' -%}
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ product.title | escape }}">
+  <meta property="og:description" content="{{ product.description | strip_html | truncate: 200 | escape }}">
+  {%- if product.featured_image -%}
+    <meta property="og:image" content="https:{{ product.featured_image | image_url: width: 1200 }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="{{ 1200 | divided_by: product.featured_image.aspect_ratio | round }}">
+  {%- endif -%}
+  <meta property="product:price:amount" content="{{ product.price | money_without_currency }}">
+  <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+{%- elsif template == 'article' -%}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ article.title | escape }}">
+  <meta property="og:description" content="{{ article.excerpt_or_content | strip_html | truncate: 200 | escape }}">
+  {%- if article.image -%}
+    <meta property="og:image" content="https:{{ article.image | image_url: width: 1200 }}">
+  {%- endif -%}
+  <meta property="article:published_time" content="{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' }}">
+  <meta property="article:author" content="{{ article.author }}">
+{%- else -%}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  {%- if page_description != blank -%}
+    <meta property="og:description" content="{{ page_description | escape }}">
+  {%- endif -%}
+  {%- if settings.social_image -%}
+    <meta property="og:image" content="https:{{ settings.social_image | image_url: width: 1200 }}">
+  {%- endif -%}
+{%- endif -%}
+
+{%- comment -%} Twitter Card {%- endcomment -%}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title | escape }}">
+{%- if page_description != blank -%}
+  <meta name="twitter:description" content="{{ page_description | truncate: 200 | escape }}">
+{%- endif -%}
+{%- if template == 'product' and product.featured_image -%}
+  <meta name="twitter:image" content="https:{{ product.featured_image | image_url: width: 1200 }}">
+{%- elsif template == 'article' and article.image -%}
+  <meta name="twitter:image" content="https:{{ article.image | image_url: width: 1200 }}">
+{%- endif -%}

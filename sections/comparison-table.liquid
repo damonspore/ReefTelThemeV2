@@ -1,0 +1,117 @@
+<section class="comparison-table section-spacing">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="comparison-table__heading text-center">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="comparison-table__scroll">
+        <table class="comparison-table__table">
+          <tbody>
+            {%- for block in section.blocks -%}
+              <tr class="comparison-table__row" {{ block.shopify_attributes }}>
+                <th class="comparison-table__feature" scope="row">{{ block.settings.feature }}</th>
+                {%- assign values = block.settings.values | split: '|' -%}
+                {%- for value in values -%}
+                  <td class="comparison-table__value">{{ value | strip }}</td>
+                {%- endfor -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.comparison_table.name",
+  "tag": "section",
+  "class": "comparison-table-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.comparison_table.heading",
+      "default": "Compare our products"
+    }
+  ],
+  "max_blocks": 20,
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "feature",
+          "label": "Feature",
+          "default": "Feature name"
+        },
+        {
+          "type": "text",
+          "id": "values",
+          "label": "Values (separate with |)",
+          "default": "Value A | Value B | Value C"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.comparison_table.name",
+      "blocks": [
+        { "type": "row", "settings": { "feature": "Price", "values": "$299 | $499 | $799" } },
+        { "type": "row", "settings": { "feature": "Ports", "values": "8 | 24 | 48" } },
+        { "type": "row", "settings": { "feature": "PoE", "values": "No | Yes | Yes" } },
+        { "type": "row", "settings": { "feature": "Warranty", "values": "1 year | 2 years | 3 years" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.comparison-table__heading {
+  margin-bottom: var(--space-2xl);
+}
+
+.comparison-table__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.comparison-table__table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+}
+
+.comparison-table__row:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comparison-table__row:nth-child(even) {
+  background-color: var(--color-bg-sand);
+}
+
+.comparison-table__feature {
+  padding: var(--space-md) var(--space-lg);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, 0.02);
+  min-width: 160px;
+}
+
+.comparison-table__value {
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  min-width: 120px;
+}
+{% endstylesheet %}

@@ -1,0 +1,22 @@
+{% doc %}
+  Renders an SVG ocean wave section divider.
+
+  @param {string} [color] - Fill color (default: current section background)
+  @param {string} [position] - top or bottom (default: bottom)
+  @param {boolean} [flip] - Flip the wave horizontally (default: false)
+
+  @example
+  {% render 'wave-divider', color: '#F8F9FA', position: 'bottom' %}
+{% enddoc %}
+
+{%- liquid
+  assign wave_color = color | default: 'var(--color-bg-sand)'
+  assign wave_position = position | default: 'bottom'
+  assign wave_flip = flip | default: false
+-%}
+
+<div class="wave-divider wave-divider--{{ wave_position }}" {% if wave_flip %}style="transform: scaleX(-1)"{% endif %}>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="{{ wave_color }}" aria-hidden="true">
+    <path d="M0,32 C240,80 480,0 720,40 C960,80 1200,0 1440,32 L1440,80 L0,80 Z"></path>
+  </svg>
+</div>

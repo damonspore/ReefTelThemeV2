@@ -1,0 +1,171 @@
+{% doc %}
+  Renders JSON-LD structured data based on page template type.
+
+  @example
+  {% render 'head-schema' %}
+{% enddoc %}
+
+{%- comment -%} Organization schema (every page) {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  {%- if shop.brand.logo -%}
+  "logo": {{ shop.brand.logo | image_url: width: 600 | prepend: 'https:' | json }},
+  {%- endif -%}
+  "sameAs": [
+    {%- if settings.social_facebook != blank -%}{{ settings.social_facebook | json }},{%- endif -%}
+    {%- if settings.social_instagram != blank -%}{{ settings.social_instagram | json }},{%- endif -%}
+    {%- if settings.social_twitter != blank -%}{{ settings.social_twitter | json }},{%- endif -%}
+    {%- if settings.social_linkedin != blank -%}{{ settings.social_linkedin | json }},{%- endif -%}
+    {%- if settings.social_youtube != blank -%}{{ settings.social_youtube | json }}{%- endif -%}
+  ]
+}
+</script>
+
+{%- comment -%} WebSite schema with SearchAction {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "{{ shop.url }}/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+{%- comment -%} Product schema {%- endcomment -%}
+{%- if template == 'product' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": {{ shop.url | append: product.url | json }},
+  "description": {{ product.description | strip_html | truncate: 500 | json }},
+  {%- if product.featured_image -%}
+  "image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+  {%- endif -%}
+  "sku": {{ product.selected_or_first_available_variant.sku | json }},
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.vendor | json }}
+  },
+  {%- if product.metafields.custom.condition -%}
+  "itemCondition": "https://schema.org/{% if product.metafields.custom.condition.value == 'refurbished' %}RefurbishedCondition{% elsif product.metafields.custom.condition.value == 'used' %}UsedCondition{% else %}NewCondition{% endif %}",
+  {%- endif -%}
+  "offers": {
+    "@type": "Offer",
+    "url": {{ shop.url | append: product.url | json }},
+    "priceCurrency": {{ cart.currency.iso_code | json }},
+    "price": {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+    "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
+    "seller": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+    }
+  }
+}
+</script>
+{%- endif -%}
+
+{%- comment -%} Article schema {%- endcomment -%}
+{%- if template == 'article' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ article.title | json }},
+  "url": {{ shop.url | append: article.url | json }},
+  "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": {
+    "@type": "Person",
+    "name": {{ article.author | json }}
+  },
+  {%- if article.image -%}
+  "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }},
+  {%- endif -%}
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ shop.name | json }}
+  }
+}
+</script>
+{%- endif -%}
+
+{%- comment -%} FAQPage schema — generated dynamically from faq-accordion section blocks {%- endcomment -%}
+{%- comment -%}
+  FAQPage schema is rendered inline within the faq-accordion section itself
+  to have access to its block data. See sections/faq-accordion.liquid.
+{%- endcomment -%}
+
+{%- comment -%} BreadcrumbList schema {%- endcomment -%}
+{%- unless template == 'index' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": {{ 'general.breadcrumbs.home' | t | json }},
+      "item": {{ shop.url | json }}
+    }
+    {%- if template == 'product' -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ collection.title | default: 'Products' | json }},
+      "item": {{ shop.url | append: collection.url | default: '/collections/all' | json }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ product.title | json }}
+    }
+    {%- elsif template == 'collection' -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ collection.title | json }}
+    }
+    {%- elsif template == 'article' -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ blog.title | json }},
+      "item": {{ shop.url | append: blog.url | json }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ article.title | json }}
+    }
+    {%- elsif template == 'blog' -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ blog.title | json }}
+    }
+    {%- elsif template == 'page' -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ page.title | json }}
+    }
+    {%- endif -%}
+  ]
+}
+</script>
+{%- endunless -%}

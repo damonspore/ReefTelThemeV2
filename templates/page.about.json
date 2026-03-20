@@ -1,0 +1,53 @@
+{
+  "sections": {
+    "mission-story": {
+      "type": "mission-story",
+      "settings": {
+        "subheading": "Our mission",
+        "heading": "Technology that protects the reef",
+        "button_label": "Learn about our mission",
+        "layout": "image-left"
+      }
+    },
+    "stats-counter": {
+      "type": "stats-counter",
+      "settings": {
+        "heading": "Reef Telecom by the numbers"
+      },
+      "blocks": {
+        "stat-1": { "type": "stat", "settings": { "number": "50000", "suffix": "+", "label": "Units refurbished" } },
+        "stat-2": { "type": "stat", "settings": { "number": "12", "suffix": "+", "label": "Years in business" } },
+        "stat-3": { "type": "stat", "settings": { "number": "98", "suffix": "%", "label": "Customer satisfaction" } },
+        "stat-4": { "type": "stat", "settings": { "number": "200", "suffix": "t", "label": "E-waste diverted" } }
+      },
+      "block_order": ["stat-1", "stat-2", "stat-3", "stat-4"]
+    },
+    "image-with-text": {
+      "type": "image-with-text",
+      "settings": {
+        "heading": "Built on trust, driven by purpose",
+        "text": "<p>We started Reef Telecom with a simple idea: enterprise hardware shouldn't cost the earth — literally. Every device we refurbish is one less in a landfill, and a portion of every sale supports coral reef restoration.</p>",
+        "button_label": "Shop our collection",
+        "layout": "image-right"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What our customers say"
+      },
+      "blocks": {
+        "testimonial-1": { "type": "testimonial", "settings": { "quote": "Reef Telecom saved us thousands on our office phone system. Every handset arrived tested and in perfect condition.", "author": "John D.", "role": "IT Director, Law Firm", "rating": 5 } },
+        "testimonial-2": { "type": "testimonial", "settings": { "quote": "The Cisco switches we ordered were indistinguishable from new. Great prices and fast shipping.", "author": "Sarah M.", "role": "Network Admin, Hospital", "rating": 5 } },
+        "testimonial-3": { "type": "testimonial", "settings": { "quote": "Love the mission behind the business. Quality refurbished hardware AND ocean conservation? Sign us up.", "author": "Mike R.", "role": "CTO, Education", "rating": 5 } }
+      },
+      "block_order": ["testimonial-1", "testimonial-2", "testimonial-3"]
+    }
+  },
+  "order": [
+    "mission-story",
+    "stats-counter",
+    "image-with-text",
+    "testimonials"
+  ]
+}

@@ -1,0 +1,127 @@
+<section class="brand-logo-bar section-spacing">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <p class="brand-logo-bar__heading text-center text-muted">{{ section.settings.heading }}</p>
+    {%- endif -%}
+    <div class="brand-logo-bar__grid">
+      {%- for block in section.blocks -%}
+        <div class="brand-logo-bar__item" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <img
+              src="{{ block.settings.image | image_url: width: 200 }}"
+              alt="{{ block.settings.name | default: 'Brand logo' | escape }}"
+              width="120"
+              height="40"
+              loading="lazy"
+              class="brand-logo-bar__logo"
+            >
+          {%- else -%}
+            <span class="brand-logo-bar__name">{{ block.settings.name }}</span>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.brand_logo_bar.name",
+  "tag": "section",
+  "class": "brand-logo-bar-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.brand_logo_bar.heading",
+      "default": "Trusted brands we carry"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Brand",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Brand name",
+          "default": "Brand"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "t:sections.brand_logo_bar.name",
+      "blocks": [
+        { "type": "brand", "settings": { "name": "Cisco" } },
+        { "type": "brand", "settings": { "name": "Polycom" } },
+        { "type": "brand", "settings": { "name": "Yealink" } },
+        { "type": "brand", "settings": { "name": "Juniper" } },
+        { "type": "brand", "settings": { "name": "Plantronics" } },
+        { "type": "brand", "settings": { "name": "Dell" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.brand-logo-bar {
+  padding-top: var(--space-2xl);
+  padding-bottom: var(--space-2xl);
+}
+
+.brand-logo-bar__heading {
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-xl);
+}
+
+.brand-logo-bar__grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xl);
+}
+
+.brand-logo-bar__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-logo-bar__logo {
+  filter: grayscale(100%);
+  opacity: 0.5;
+  transition: filter var(--duration-base), opacity var(--duration-base);
+  object-fit: contain;
+}
+
+.brand-logo-bar__logo:hover {
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
+.brand-logo-bar__name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  transition: opacity var(--duration-base);
+}
+
+.brand-logo-bar__name:hover {
+  opacity: 1;
+}
+{% endstylesheet %}

@@ -1,0 +1,35 @@
+{% doc %}
+  Renders product price with compare-at price and savings display.
+
+  @param {object} product - Shopify product object
+
+  @example
+  {% render 'price', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+  assign has_range = false
+  if product.price_varies
+    assign has_range = true
+  endif
+-%}
+
+<div class="price{% if on_sale %} price--on-sale{% endif %}">
+  {%- if has_range -%}
+    <span class="price__current">{{ 'products.product.from_price' | t: price: product.price_min | money }}</span>
+  {%- else -%}
+    <span class="price__current">{{ product.price | money }}</span>
+  {%- endif -%}
+
+  {%- if on_sale -%}
+    <span class="price__compare">
+      <s>{{ product.compare_at_price | money }}</s>
+    </span>
+    {%- assign save_amount = product.compare_at_price | minus: product.price -%}
+    <span class="price__save badge badge--sale">{{ 'products.product.save' | t: amount: save_amount | money }}</span>
+  {%- endif -%}
+</div>

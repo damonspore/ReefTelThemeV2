@@ -1,0 +1,48 @@
+{% doc %}
+  Renders social media icon links from theme settings.
+
+  @param {number} [size] - Icon size in pixels (default: 20)
+
+  @example
+  {% render 'social-links', size: 20 %}
+{% enddoc %}
+
+{%- assign icon_size = size | default: 20 -%}
+
+<ul class="social-links" role="list">
+  {%- if settings.social_facebook != blank -%}
+    <li>
+      <a href="{{ settings.social_facebook }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'general.social.share_on_facebook' | t }}">
+        {% render 'icon', name: 'facebook', size: icon_size %}
+      </a>
+    </li>
+  {%- endif -%}
+  {%- if settings.social_instagram != blank -%}
+    <li>
+      <a href="{{ settings.social_instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        {% render 'icon', name: 'instagram', size: icon_size %}
+      </a>
+    </li>
+  {%- endif -%}
+  {%- if settings.social_twitter != blank -%}
+    <li>
+      <a href="{{ settings.social_twitter }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'general.social.share_on_twitter' | t }}">
+        {% render 'icon', name: 'twitter', size: icon_size %}
+      </a>
+    </li>
+  {%- endif -%}
+  {%- if settings.social_linkedin != blank -%}
+    <li>
+      <a href="{{ settings.social_linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'general.social.share_on_linkedin' | t }}">
+        {% render 'icon', name: 'linkedin', size: icon_size %}
+      </a>
+    </li>
+  {%- endif -%}
+  {%- if settings.social_youtube != blank -%}
+    <li>
+      <a href="{{ settings.social_youtube }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+        {% render 'icon', name: 'youtube', size: icon_size %}
+      </a>
+    </li>
+  {%- endif -%}
+</ul>

@@ -1,0 +1,47 @@
+{% doc %}
+  Renders a responsive image with srcset, sizes, lazy loading, and CLS prevention.
+
+  @param {image} image - Shopify image object
+  @param {string} [sizes] - Sizes attribute (default: 100vw)
+  @param {string} [loading] - Loading attribute: eager or lazy (default: lazy)
+  @param {string} [fetchpriority] - Fetch priority: high, low, auto (default: auto)
+  @param {string} [class] - CSS class for the img element
+  @param {string} [alt] - Alt text override (defaults to image.alt)
+  @param {number} [max_width] - Maximum rendered width (default: 1920)
+
+  @example
+  {% render 'responsive-image', image: product.featured_image, sizes: '(min-width: 750px) 50vw, 100vw' %}
+{% enddoc %}
+
+{%- liquid
+  assign image_alt = alt | default: image.alt | escape
+  assign image_loading = loading | default: 'lazy'
+  assign image_fetchpriority = fetchpriority | default: 'auto'
+  assign image_sizes = sizes | default: '100vw'
+  assign image_max_width = max_width | default: 1920
+  assign widths = '180,360,540,720,900,1080,1296,1512,1728,1920'
+-%}
+
+{%- if image != blank -%}
+  <img
+    {%- if class %} class="{{ class }}"{% endif %}
+    srcset="
+      {%- for width_str in widths -%}
+        {%- assign w = width_str | strip | plus: 0 -%}
+        {%- if w <= image_max_width -%}
+          {{ image | image_url: width: w }} {{ w }}w{% unless forloop.last %},{% endunless %}
+        {%- endif -%}
+      {%- endfor -%}
+    "
+    src="{{ image | image_url: width: 720 }}"
+    sizes="{{ image_sizes }}"
+    alt="{{ image_alt }}"
+    width="{{ image.width }}"
+    height="{{ image.height }}"
+    loading="{{ image_loading }}"
+    {%- if image_fetchpriority != 'auto' %} fetchpriority="{{ image_fetchpriority }}"{% endif %}
+    decoding="async"
+  >
+{%- else -%}
+  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+{%- endif -%}

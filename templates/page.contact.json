@@ -1,0 +1,45 @@
+{
+  "sections": {
+    "contact-form": {
+      "type": "contact-form",
+      "settings": {
+        "heading": "Get in touch",
+        "subheading": "Have a question about enterprise hardware or bulk pricing? We're here to help."
+      }
+    },
+    "faq-accordion": {
+      "type": "faq-accordion",
+      "settings": {
+        "heading": "Frequently asked questions"
+      },
+      "blocks": {
+        "faq-1": {
+          "type": "question",
+          "settings": {
+            "question": "What are your business hours?",
+            "answer": "<p>Our support team is available Monday through Friday, 9 AM to 5 PM EST. You can also reach us via email anytime.</p>"
+          }
+        },
+        "faq-2": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer bulk or enterprise pricing?",
+            "answer": "<p>Yes! Contact us for volume discounts on orders of 10 or more units. We offer competitive pricing for enterprise and reseller accounts.</p>"
+          }
+        },
+        "faq-3": {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We offer a 30-day return policy on all products. Items must be in their original condition with all accessories included.</p>"
+          }
+        }
+      },
+      "block_order": ["faq-1", "faq-2", "faq-3"]
+    }
+  },
+  "order": [
+    "contact-form",
+    "faq-accordion"
+  ]
+}

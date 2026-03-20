@@ -1,0 +1,190 @@
+<style>
+  .account-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .account-page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .account-page__welcome {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-xs);
+  }
+
+  .account-page__section {
+    margin-bottom: var(--space-3xl);
+  }
+
+  .account-page__section-title {
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .account-page__table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .account-page__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+  }
+
+  .account-page__table th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-bg-sand);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .account-page__table td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  .account-page__table tr:hover td {
+    background-color: var(--color-bg-sand);
+  }
+
+  .account-page__order-link {
+    color: var(--color-accent-teal);
+    font-weight: 600;
+  }
+
+  .account-page__order-link:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .account-page__status {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    background-color: var(--color-bg-seafoam);
+    color: var(--color-accent-teal-hover);
+  }
+
+  .account-page__empty {
+    text-align: center;
+    padding: var(--space-2xl);
+    color: var(--color-text-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .account-page__addresses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .account-page__address-card {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+  }
+
+  .account-page__address-default {
+    display: inline-block;
+    margin-bottom: var(--space-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-accent-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @media screen and (max-width: 749px) {
+    .account-page__header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<div class="account-page">
+  <div class="account-page__header">
+    <div>
+      <p class="account-page__welcome">{{ customer.name }}</p>
+      <h1>{{ 'customer.account.title' | t }}</h1>
+    </div>
+    <a href="{{ routes.account_logout_url }}" class="btn btn--outline btn--small">
+      {{ 'header.log_out' | t }}
+    </a>
+  </div>
+
+  <div class="account-page__section">
+    <h2 class="account-page__section-title">{{ 'customer.account.orders' | t }}</h2>
+
+    {%- if customer.orders.size > 0 -%}
+      <div class="account-page__table-wrapper">
+        <table class="account-page__table">
+          <thead>
+            <tr>
+              <th>{{ 'customer.orders.order_number' | t: number: '' }}</th>
+              <th>{{ 'customer.orders.date' | t }}</th>
+              <th>{{ 'customer.orders.status' | t }}</th>
+              <th>{{ 'customer.orders.total' | t }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for order in customer.orders -%}
+              <tr>
+                <td>
+                  <a href="{{ order.customer_url }}" class="account-page__order-link">
+                    {{ order.name }}
+                  </a>
+                </td>
+                <td>{{ order.created_at | date: '%B %d, %Y' }}</td>
+                <td>
+                  <span class="account-page__status">{{ order.financial_status_label }}</span>
+                </td>
+                <td>{{ order.total_price | money }}</td>
+                <td>
+                  <a href="{{ order.customer_url }}" class="account-page__order-link">
+                    {{ 'customer.orders.view_order' | t }}
+                  </a>
+                </td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- else -%}
+      <p class="account-page__empty">{{ 'customer.account.no_orders' | t }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if customer.addresses.size > 0 -%}
+    <div class="account-page__section">
+      <h2 class="account-page__section-title">{{ 'customer.account.addresses' | t }}</h2>
+      <div class="account-page__addresses">
+        {%- for address in customer.addresses -%}
+          <div class="account-page__address-card">
+            {%- if address == customer.default_address -%}
+              <span class="account-page__address-default">Default</span>
+            {%- endif -%}
+            <p>{{ address | format_address }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>

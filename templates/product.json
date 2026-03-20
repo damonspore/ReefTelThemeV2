@@ -1,0 +1,61 @@
+{
+  "sections": {
+    "main-product": {
+      "type": "main-product",
+      "settings": {
+        "show_vendor": true,
+        "show_sku": true,
+        "enable_sticky_atc": true
+      }
+    },
+    "faq-accordion": {
+      "type": "faq-accordion",
+      "settings": {
+        "heading": "Frequently asked questions"
+      },
+      "blocks": {
+        "faq-1": {
+          "type": "question",
+          "settings": {
+            "question": "What does certified refurbished mean?",
+            "answer": "<p>Our certified refurbished products have been professionally inspected, tested, and restored to like-new condition. Each unit comes with a warranty and meets enterprise-grade quality standards.</p>"
+          }
+        },
+        "faq-2": {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We offer a 30-day return policy on all products. Items must be in their original condition with all accessories included.</p>"
+          }
+        },
+        "faq-3": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer bulk pricing?",
+            "answer": "<p>Yes! Contact our sales team for volume discounts on orders of 10 or more units. We offer competitive pricing for enterprise and reseller accounts.</p>"
+          }
+        }
+      },
+      "block_order": ["faq-1", "faq-2", "faq-3"]
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You may also like",
+        "products_to_show": 4
+      }
+    },
+    "recently-viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently viewed"
+      }
+    }
+  },
+  "order": [
+    "main-product",
+    "faq-accordion",
+    "product-recommendations",
+    "recently-viewed"
+  ]
+}

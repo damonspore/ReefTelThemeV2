@@ -1,0 +1,111 @@
+{%- if section.settings.show -%}
+  <div class="announcement-bar" role="region" aria-label="{{ 'sections.announcement_bar.name' | t }}" data-announcement-bar>
+    <div class="page-width">
+      <div class="announcement-bar__content">
+        {%- if section.settings.link != blank -%}
+          <a href="{{ section.settings.link }}" class="announcement-bar__link">
+            {{ section.settings.text | default: 'Welcome to our store' }}
+          </a>
+        {%- else -%}
+          <p class="announcement-bar__text">{{ section.settings.text | default: 'Welcome to our store' }}</p>
+        {%- endif -%}
+        <button class="announcement-bar__close" data-announcement-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close', size: 14 %}
+        </button>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "class": "shopify-section-announcement-bar",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show",
+      "label": "t:sections.announcement_bar.show",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.announcement_bar.text",
+      "default": "Free shipping on orders over $150 | Certified refurbished enterprise hardware"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.announcement_bar.link"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:sections.announcement_bar.bg_color",
+      "default": "#0A1628"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.announcement-bar {
+  background-color: var(--color-primary-dark);
+  color: #FFFFFF;
+  font-size: var(--font-size-sm);
+  padding: var(--space-sm) 0;
+}
+
+.announcement-bar__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+
+.announcement-bar__link,
+.announcement-bar__text {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.announcement-bar__link:hover {
+  text-decoration: underline;
+}
+
+.announcement-bar__close {
+  color: rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.announcement-bar__close:hover {
+  color: #FFFFFF;
+}
+{% endstylesheet %}
+
+{% javascript %}
+const AnnouncementBar = {
+  init() {
+    const bar = document.querySelector('[data-announcement-bar]');
+    const closeBtn = document.querySelector('[data-announcement-close]');
+    if (!bar || !closeBtn) return;
+
+    if (sessionStorage.getItem('announcement-dismissed') === 'true') {
+      bar.remove();
+      return;
+    }
+
+    closeBtn.addEventListener('click', () => {
+      bar.style.transition = 'max-height 0.3s ease, opacity 0.3s ease';
+      bar.style.maxHeight = '0';
+      bar.style.opacity = '0';
+      bar.style.overflow = 'hidden';
+      setTimeout(() => bar.remove(), 300);
+      sessionStorage.setItem('announcement-dismissed', 'true');
+    });
+  }
+};
+document.addEventListener('DOMContentLoaded', () => AnnouncementBar.init());
+{% endjavascript %}

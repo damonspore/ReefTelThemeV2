@@ -1,0 +1,275 @@
+{% doc %}
+  Exit-intent email capture popup. Shown once per session when the
+  cursor leaves the viewport at the top.
+
+  @param {string} heading   - Modal heading text
+  @param {string} subheading - Supporting copy
+  @param {string} incentive  - Discount / incentive callout
+
+  @example
+  {% render 'exit-intent',
+    heading: 'Get 10% off your first order',
+    subheading: 'Join our newsletter for exclusive deals.',
+    incentive: 'Use code REEF10 at checkout'
+  %}
+{% enddoc %}
+
+<div class="exit-intent" id="ExitIntent" role="dialog" aria-modal="true" aria-label="{{ heading | escape }}" hidden>
+  <div class="exit-intent__overlay" data-exit-intent-close></div>
+
+  <div class="exit-intent__dialog">
+    <button class="exit-intent__close" data-exit-intent-close aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icon', name: 'close', size: 20 %}
+    </button>
+
+    <div class="exit-intent__icon">
+      {% render 'icon', name: 'mail', size: 40 %}
+    </div>
+
+    {%- if heading != blank -%}
+      <h2 class="exit-intent__heading">{{ heading }}</h2>
+    {%- endif -%}
+
+    {%- if subheading != blank -%}
+      <p class="exit-intent__subheading">{{ subheading }}</p>
+    {%- endif -%}
+
+    {%- if incentive != blank -%}
+      <p class="exit-intent__incentive">
+        {% render 'icon', name: 'check', size: 16 %}
+        <span>{{ incentive }}</span>
+      </p>
+    {%- endif -%}
+
+    {% form 'customer', id: 'ExitIntentForm' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div class="exit-intent__form-row">
+        <label for="ExitIntentEmail" class="visually-hidden">{{ 'general.newsletter.email_placeholder' | t }}</label>
+        <input
+          id="ExitIntentEmail"
+          type="email"
+          name="contact[email]"
+          class="exit-intent__input form-input"
+          placeholder="{{ 'general.newsletter.email_placeholder' | t | default: 'Your email address' }}"
+          autocomplete="email"
+          required
+        >
+        <button type="submit" class="exit-intent__submit btn btn--primary">
+          {{ 'general.newsletter.submit' | t | default: 'Subscribe' }}
+        </button>
+      </div>
+
+      {%- if form.errors -%}
+        <p class="exit-intent__error" role="alert">{{ form.errors.messages['email'] }}</p>
+      {%- endif -%}
+
+      {%- if form.posted_successfully? -%}
+        <p class="exit-intent__success" role="status">
+          {% render 'icon', name: 'check', size: 16 %}
+          {{ 'general.newsletter.success' | t | default: 'Thanks for subscribing!' }}
+        </p>
+      {%- endif -%}
+    {% endform %}
+
+    <p class="exit-intent__privacy text-muted">{{ 'general.newsletter.privacy' | t | default: 'We respect your privacy. Unsubscribe at any time.' }}</p>
+  </div>
+</div>
+
+<style>
+  .exit-intent {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal, 500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md, 1rem);
+  }
+
+  .exit-intent[hidden] {
+    display: none;
+  }
+
+  .exit-intent__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-bg-overlay, rgba(10, 22, 40, 0.5));
+    animation: exitFadeIn var(--duration-base, 300ms) var(--ease-out, ease-out);
+  }
+
+  .exit-intent__dialog {
+    position: relative;
+    background-color: var(--color-bg, #fff);
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow-xl, 0 20px 60px rgba(10, 22, 40, 0.16));
+    max-width: 480px;
+    width: 100%;
+    padding: var(--space-2xl, 3rem) var(--space-xl, 2rem);
+    text-align: center;
+    animation: exitSlideUp var(--duration-slow, 500ms) var(--ease-out, ease-out);
+  }
+
+  .exit-intent__close {
+    position: absolute;
+    top: var(--space-md, 1rem);
+    right: var(--space-md, 1rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full, 9999px);
+    color: var(--color-text-muted, #6B7280);
+    transition: background-color var(--duration-fast, 150ms) var(--ease-out, ease-out),
+                color var(--duration-fast, 150ms) var(--ease-out, ease-out);
+  }
+
+  .exit-intent__close:hover {
+    background-color: var(--color-bg-sand, #F8F9FA);
+    color: var(--color-text, #1A1A2E);
+  }
+
+  .exit-intent__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto var(--space-lg, 1.5rem);
+    border-radius: var(--radius-full, 9999px);
+    background-color: var(--color-bg-seafoam, #E0F7FA);
+    color: var(--color-accent-teal, #00B4D8);
+  }
+
+  .exit-intent__heading {
+    font-size: var(--font-size-xl, 1.5rem);
+    margin-bottom: var(--space-sm, 0.5rem);
+  }
+
+  .exit-intent__subheading {
+    color: var(--color-text-muted, #6B7280);
+    font-size: var(--font-size-sm, 0.875rem);
+    margin-bottom: var(--space-lg, 1.5rem);
+    line-height: 1.5;
+  }
+
+  .exit-intent__incentive {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs, 0.25rem);
+    padding: var(--space-xs, 0.25rem) var(--space-md, 1rem);
+    margin-bottom: var(--space-lg, 1.5rem);
+    background-color: var(--color-bg-seafoam, #E0F7FA);
+    color: var(--color-accent-teal, #00B4D8);
+    border-radius: var(--radius-full, 9999px);
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 600;
+  }
+
+  .exit-intent__form-row {
+    display: flex;
+    gap: var(--space-sm, 0.5rem);
+  }
+
+  .exit-intent__input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exit-intent__submit {
+    flex-shrink: 0;
+  }
+
+  .exit-intent__error {
+    margin-top: var(--space-sm, 0.5rem);
+    color: var(--color-error, #EF4444);
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+
+  .exit-intent__success {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs, 0.25rem);
+    margin-top: var(--space-sm, 0.5rem);
+    color: var(--color-success, #10B981);
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 600;
+  }
+
+  .exit-intent__privacy {
+    margin-top: var(--space-md, 1rem);
+    font-size: var(--font-size-xs, 0.75rem);
+  }
+
+  @keyframes exitFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes exitSlideUp {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exit-intent__overlay,
+    .exit-intent__dialog {
+      animation: none;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .exit-intent__dialog {
+      padding: var(--space-xl, 2rem) var(--space-md, 1rem);
+    }
+
+    .exit-intent__form-row {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY = 'reef_exit_intent_shown';
+    var modal = document.getElementById('ExitIntent');
+    if (!modal) return;
+
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+
+    var isOpen = false;
+
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      sessionStorage.setItem(STORAGE_KEY, '1');
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      var firstInput = modal.querySelector('input[type="email"]');
+      if (firstInput) firstInput.focus();
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('mouseleave', function (e) {
+      if (e.clientY <= 0) open();
+    });
+
+    var closeButtons = modal.querySelectorAll('[data-exit-intent-close]');
+    for (var i = 0; i < closeButtons.length; i++) {
+      closeButtons[i].addEventListener('click', close);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) close();
+    });
+  })();
+</script>

@@ -1,0 +1,676 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_image = current_variant.featured_image | default: product.featured_image
+-%}
+
+<section class="pdp section-spacing" data-section-id="{{ section.id }}" data-product-section>
+  <div class="page-width">
+    {% render 'breadcrumbs' %}
+
+    <div class="pdp__layout">
+      {%- comment -%} Left column — Image gallery {%- endcomment -%}
+      <div class="pdp__media">
+        <div class="pdp__main-image-wrapper" data-main-image-wrapper>
+          {%- if featured_image -%}
+            {% render 'responsive-image',
+              image: featured_image,
+              sizes: '(min-width: 990px) 50vw, 100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'pdp__main-image'
+            %}
+          {%- else -%}
+            <div class="pdp__placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if product.images.size > 1 -%}
+          <div class="pdp__thumbnails" data-thumbnails>
+            {%- for image in product.images -%}
+              <button
+                class="pdp__thumbnail{% if image == featured_image %} pdp__thumbnail--active{% endif %}"
+                data-thumbnail
+                data-image-id="{{ image.id }}"
+                data-image-src="{{ image | image_url: width: 1080 }}"
+                data-image-srcset="
+                  {{ image | image_url: width: 360 }} 360w,
+                  {{ image | image_url: width: 540 }} 540w,
+                  {{ image | image_url: width: 720 }} 720w,
+                  {{ image | image_url: width: 1080 }} 1080w
+                "
+                data-image-alt="{{ image.alt | default: product.title | escape }}"
+                data-image-width="{{ image.width }}"
+                data-image-height="{{ image.height }}"
+                type="button"
+                aria-label="{{ image.alt | default: product.title | escape }}"
+              >
+                <img
+                  src="{{ image | image_url: width: 120 }}"
+                  alt="{{ image.alt | default: product.title | escape }}"
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                >
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Right column — Product info {%- endcomment -%}
+      <div class="pdp__info">
+        {%- if section.settings.show_vendor and product.vendor != blank -%}
+          <p class="pdp__vendor text-muted">{{ product.vendor }}</p>
+        {%- endif -%}
+
+        <h1 class="pdp__title">{{ product.title }}</h1>
+
+        <div class="pdp__rating">
+          {% render 'star-rating', rating: 5, show_count: true, count: 0 %}
+        </div>
+
+        <div class="pdp__price" data-price-wrapper>
+          {% render 'price', product: product %}
+        </div>
+
+        {% render 'condition-badge', product: product %}
+
+        {%- if section.settings.show_sku and current_variant.sku != blank -%}
+          <p class="pdp__sku text-muted">
+            {{ 'products.product.sku' | t }}: <span data-sku>{{ current_variant.sku }}</span>
+          </p>
+        {%- endif -%}
+
+        {%- form 'product', product, id: 'ProductForm', data-product-form: '', data-product-handle: product.handle -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+          {%- unless product.has_only_default_variant -%}
+            <div class="pdp__variants">
+              {%- for option in product.options_with_values -%}
+                <div class="pdp__option form-field">
+                  <label class="form-label" for="Option-{{ section.id }}-{{ forloop.index0 }}">
+                    {{ option.name }}
+                  </label>
+                  <select
+                    id="Option-{{ section.id }}-{{ forloop.index0 }}"
+                    class="form-input pdp__variant-select"
+                    data-option-index="{{ forloop.index0 }}"
+                    data-option-select
+                  >
+                    {%- for value in option.values -%}
+                      <option
+                        value="{{ value | escape }}"
+                        {% if option.selected_value == value %}selected{% endif %}
+                      >
+                        {{ value }}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endunless -%}
+
+          <div class="pdp__actions">
+            <div class="pdp__quantity form-field">
+              <label class="form-label" for="Quantity-{{ section.id }}">
+                {{ 'products.product.quantity' | t }}
+              </label>
+              <div class="pdp__quantity-selector">
+                <button
+                  type="button"
+                  class="pdp__quantity-btn"
+                  data-quantity-minus
+                  aria-label="{{ 'general.accessibility.decrease_quantity' | t }}"
+                >
+                  {% render 'icon', name: 'minus', size: 16 %}
+                </button>
+                <input
+                  type="number"
+                  id="Quantity-{{ section.id }}"
+                  name="quantity"
+                  class="pdp__quantity-input form-input"
+                  value="1"
+                  min="1"
+                  aria-label="{{ 'products.product.quantity' | t }}"
+                  data-quantity-input
+                >
+                <button
+                  type="button"
+                  class="pdp__quantity-btn"
+                  data-quantity-plus
+                  aria-label="{{ 'general.accessibility.increase_quantity' | t }}"
+                >
+                  {% render 'icon', name: 'plus', size: 16 %}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn--primary btn--large btn--full pdp__add-to-cart"
+              data-add-to-cart
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              <span data-add-to-cart-text>
+                {%- if current_variant.available -%}
+                  {{ 'products.product.add_to_cart' | t }}
+                {%- else -%}
+                  {{ 'products.product.sold_out' | t }}
+                {%- endif -%}
+              </span>
+            </button>
+
+            {{ form | payment_button }}
+          </div>
+        {%- endform -%}
+
+        <div class="pdp__trust-badges">
+          <div class="pdp__trust-badge">
+            {% render 'icon', name: 'shipping', size: 20 %}
+            <span>{{ 'products.product.ships_within' | t }}</span>
+          </div>
+          <div class="pdp__trust-badge">
+            {% render 'icon', name: 'shield', size: 20 %}
+            <span>{{ 'products.product.warranty' | t }}</span>
+          </div>
+          <div class="pdp__trust-badge">
+            {% render 'icon', name: 'check', size: 20 %}
+            <span>{{ 'products.product.condition_refurbished' | t }}</span>
+          </div>
+        </div>
+
+        {%- comment -%} Tabbed detail sections (pure CSS via radio inputs) {%- endcomment -%}
+        <div class="pdp__tabs" data-product-tabs>
+          {%- comment -%}
+            Radio inputs, labels, and panels must be siblings for pure-CSS :checked switching.
+            Labels float in nav via order/flex; panels display via adjacent sibling selectors.
+          {%- endcomment -%}
+          <input type="radio" name="pdp-tab-{{ section.id }}" id="tab-description-{{ section.id }}" class="pdp__tab-radio visually-hidden" checked>
+          <label for="tab-description-{{ section.id }}" class="pdp__tab-label" role="tab">
+            {{ 'products.product.description' | t }}
+          </label>
+
+          <input type="radio" name="pdp-tab-{{ section.id }}" id="tab-specs-{{ section.id }}" class="pdp__tab-radio visually-hidden">
+          <label for="tab-specs-{{ section.id }}" class="pdp__tab-label" role="tab">
+            {{ 'products.product.specifications' | t }}
+          </label>
+
+          <input type="radio" name="pdp-tab-{{ section.id }}" id="tab-compatibility-{{ section.id }}" class="pdp__tab-radio visually-hidden">
+          <label for="tab-compatibility-{{ section.id }}" class="pdp__tab-label" role="tab">
+            {{ 'products.product.compatibility' | t }}
+          </label>
+
+          <input type="radio" name="pdp-tab-{{ section.id }}" id="tab-shipping-{{ section.id }}" class="pdp__tab-radio visually-hidden">
+          <label for="tab-shipping-{{ section.id }}" class="pdp__tab-label" role="tab">
+            {{ 'products.product.shipping_returns' | t }}
+          </label>
+
+          <input type="radio" name="pdp-tab-{{ section.id }}" id="tab-warranty-{{ section.id }}" class="pdp__tab-radio visually-hidden">
+          <label for="tab-warranty-{{ section.id }}" class="pdp__tab-label" role="tab">
+            {{ 'products.product.warranty' | t }}
+          </label>
+
+          <div class="pdp__tab-panel pdp__tab-panel--description" data-tab-panel="description">
+            <div class="rte">{{ product.description }}</div>
+          </div>
+
+          <div class="pdp__tab-panel pdp__tab-panel--specs" data-tab-panel="specs">
+            {%- if product.metafields.custom.specifications.value != blank -%}
+              <div class="rte">{{ product.metafields.custom.specifications.value }}</div>
+            {%- else -%}
+              <p class="text-muted">{{ 'products.product.specifications' | t }}</p>
+            {%- endif -%}
+          </div>
+
+          <div class="pdp__tab-panel pdp__tab-panel--compatibility" data-tab-panel="compatibility">
+            {%- if product.metafields.custom.compatibility.value != blank -%}
+              <div class="rte">{{ product.metafields.custom.compatibility.value }}</div>
+            {%- else -%}
+              <p class="text-muted">{{ 'products.product.compatibility' | t }}</p>
+            {%- endif -%}
+          </div>
+
+          <div class="pdp__tab-panel pdp__tab-panel--shipping" data-tab-panel="shipping">
+            {%- if product.metafields.custom.shipping_returns.value != blank -%}
+              <div class="rte">{{ product.metafields.custom.shipping_returns.value }}</div>
+            {%- else -%}
+              <p class="text-muted">{{ 'products.product.shipping_returns' | t }}</p>
+            {%- endif -%}
+          </div>
+
+          <div class="pdp__tab-panel pdp__tab-panel--warranty" data-tab-panel="warranty">
+            {%- if product.metafields.custom.warranty.value != blank -%}
+              <div class="rte">{{ product.metafields.custom.warranty.value }}</div>
+            {%- else -%}
+              <p class="text-muted">{{ 'products.product.warranty' | t }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Sticky add-to-cart bar {%- endcomment -%}
+  {%- if section.settings.enable_sticky_atc -%}
+    <div class="pdp__sticky-atc" data-sticky-atc aria-hidden="true">
+      <div class="page-width pdp__sticky-atc-inner">
+        <div class="pdp__sticky-atc-info">
+          {%- if product.featured_image -%}
+            <img
+              src="{{ product.featured_image | image_url: width: 60 }}"
+              alt="{{ product.title | escape }}"
+              width="40"
+              height="40"
+              class="pdp__sticky-atc-image"
+            >
+          {%- endif -%}
+          <div>
+            <p class="pdp__sticky-atc-title">{{ product.title }}</p>
+            <div class="pdp__sticky-atc-price" data-sticky-price>
+              {% render 'price', product: product %}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn--primary pdp__sticky-atc-btn"
+          data-sticky-add-to-cart
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          <span data-sticky-atc-text>
+            {%- if current_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </span>
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+<script type="application/json" data-product-json>
+  {{ product | json }}
+</script>
+
+{% style %}
+  #tab-description-{{ section.id }}:checked ~ .pdp__tab-panel--description,
+  #tab-specs-{{ section.id }}:checked ~ .pdp__tab-panel--specs,
+  #tab-compatibility-{{ section.id }}:checked ~ .pdp__tab-panel--compatibility,
+  #tab-shipping-{{ section.id }}:checked ~ .pdp__tab-panel--shipping,
+  #tab-warranty-{{ section.id }}:checked ~ .pdp__tab-panel--warranty {
+    display: block;
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "t:sections.product.name",
+  "tag": "section",
+  "class": "main-product-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:sections.product.show_vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "t:sections.product.show_sku",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_atc",
+      "label": "t:sections.product.enable_sticky_atc",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.pdp__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3xl);
+  margin-top: var(--space-xl);
+}
+
+/* --- Media Column --- */
+.pdp__media {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-lg));
+  align-self: start;
+}
+
+.pdp__main-image-wrapper {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-bg-sand);
+  aspect-ratio: 1 / 1;
+}
+
+.pdp__main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pdp__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-sand);
+  border-radius: var(--radius-lg);
+}
+
+.pdp__thumbnails {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: var(--space-xs);
+}
+
+.pdp__thumbnail {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+  background: var(--color-bg-sand);
+  padding: 0;
+}
+
+.pdp__thumbnail:hover,
+.pdp__thumbnail--active {
+  border-color: var(--color-accent-teal);
+}
+
+.pdp__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --- Info Column --- */
+.pdp__vendor {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-xs);
+}
+
+.pdp__title {
+  margin-bottom: var(--space-md);
+}
+
+.pdp__rating {
+  margin-bottom: var(--space-md);
+}
+
+.pdp__price {
+  margin-bottom: var(--space-md);
+}
+
+.pdp__sku {
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-md);
+}
+
+/* --- Variants --- */
+.pdp__variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.pdp__variant-select {
+  max-width: 280px;
+}
+
+/* --- Actions --- */
+.pdp__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  margin-bottom: var(--space-xl);
+}
+
+.pdp__quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.pdp__quantity-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--color-bg-sand);
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.pdp__quantity-btn:hover {
+  background-color: var(--color-border);
+}
+
+.pdp__quantity-input {
+  width: 56px;
+  height: 40px;
+  text-align: center;
+  border: none;
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+
+.pdp__quantity-input::-webkit-outer-spin-button,
+.pdp__quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pdp__add-to-cart:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.shopify-payment-button {
+  margin-top: var(--space-sm);
+}
+
+.shopify-payment-button__button {
+  border-radius: var(--radius-md) !important;
+  min-height: 48px !important;
+}
+
+/* --- Trust Badges --- */
+.pdp__trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background-color: var(--color-bg-sand);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-xl);
+}
+
+.pdp__trust-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.pdp__trust-badge svg {
+  color: var(--color-accent-teal);
+  flex-shrink: 0;
+}
+
+/* --- Tabs --- */
+.pdp__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pdp__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pdp__tab-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pdp__tab-label {
+  flex-shrink: 0;
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+  order: -1;
+}
+
+.pdp__tab-label:hover {
+  color: var(--color-text);
+}
+
+.pdp__tab-radio:checked + .pdp__tab-label {
+  color: var(--color-accent-teal);
+  border-bottom-color: var(--color-accent-teal);
+}
+
+.pdp__tab-panel {
+  display: none;
+  width: 100%;
+  padding-top: var(--space-lg);
+}
+
+/* --- Sticky ATC --- */
+.pdp__sticky-atc {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-sticky);
+  transform: translateY(100%);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.pdp__sticky-atc.is-visible {
+  transform: translateY(0);
+}
+
+.pdp__sticky-atc-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-md);
+}
+
+.pdp__sticky-atc-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pdp__sticky-atc-image {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sand);
+}
+
+.pdp__sticky-atc-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pdp__sticky-atc-price {
+  font-size: var(--font-size-sm);
+}
+
+.pdp__sticky-atc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --- Responsive --- */
+@media screen and (max-width: 989px) {
+  .pdp__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+
+  .pdp__media {
+    position: static;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .pdp__tab-label {
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-size-xs);
+  }
+
+  .pdp__trust-badges {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .pdp__sticky-atc-info {
+    display: none;
+  }
+
+  .pdp__sticky-atc-btn {
+    width: 100%;
+  }
+}
+{% endstylesheet %}

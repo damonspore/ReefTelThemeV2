@@ -1,0 +1,42 @@
+{% doc %}
+  Renders star rating icons.
+
+  @param {number} rating - Rating value (0-5, supports halves)
+  @param {number} [size] - Icon size in pixels (default: 14)
+  @param {boolean} [show_count] - Show review count text
+  @param {number} [count] - Number of reviews
+
+  @example
+  {% render 'star-rating', rating: 4.5, count: 23, show_count: true %}
+{% enddoc %}
+
+{%- liquid
+  assign star_size = size | default: 14
+  assign full_stars = rating | floor
+  assign has_half = false
+  assign remainder = rating | modulo: 1
+  if remainder >= 0.25 and remainder < 0.75
+    assign has_half = true
+  elsif remainder >= 0.75
+    assign full_stars = full_stars | plus: 1
+  endif
+  assign empty_stars = 5 | minus: full_stars
+  if has_half
+    assign empty_stars = empty_stars | minus: 1
+  endif
+-%}
+
+<div class="star-rating" role="img" aria-label="{{ 'products.reviews.rating' | t: rating: rating }}">
+  {%- for i in (1..full_stars) -%}
+    {% render 'icon', name: 'star', size: star_size %}
+  {%- endfor -%}
+  {%- if has_half -%}
+    {% render 'icon', name: 'star-half', size: star_size %}
+  {%- endif -%}
+  {%- for i in (1..empty_stars) -%}
+    {% render 'icon', name: 'star-empty', size: star_size %}
+  {%- endfor -%}
+  {%- if show_count and count -%}
+    <span class="star-rating__count text-muted">({{ count }})</span>
+  {%- endif -%}
+</div>

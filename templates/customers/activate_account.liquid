@@ -1,0 +1,70 @@
+<style>
+  .activate-page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .activate-page__title {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .activate-page__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .activate-page__errors {
+    padding: var(--space-md);
+    background-color: #FEF2F2;
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-md);
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-lg);
+  }
+</style>
+
+<div class="activate-page">
+  <h1 class="activate-page__title">{{ 'customer.activate_account.title' | t }}</h1>
+
+  {%- if form.errors -%}
+    <div class="activate-page__errors" role="alert">
+      {{ form.errors | default_errors }}
+    </div>
+  {%- endif -%}
+
+  {% form 'activate_customer_password' %}
+    <div class="activate-page__form">
+      <div class="form-field">
+        <label for="ActivatePassword" class="form-label">{{ 'customer.activate_account.password' | t }}</label>
+        <input
+          type="password"
+          id="ActivatePassword"
+          name="customer[password]"
+          autocomplete="new-password"
+          class="form-input"
+          required
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="ActivatePasswordConfirm" class="form-label">{{ 'customer.activate_account.confirm_password' | t }}</label>
+        <input
+          type="password"
+          id="ActivatePasswordConfirm"
+          name="customer[password_confirmation]"
+          autocomplete="new-password"
+          class="form-input"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full">
+        {{ 'customer.activate_account.submit' | t }}
+      </button>
+    </div>
+  {% endform %}
+</div>

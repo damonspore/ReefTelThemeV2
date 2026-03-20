@@ -1,0 +1,25 @@
+<section class="custom-liquid section-spacing">
+  <div class="page-width">
+    {{ section.settings.liquid_code }}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.custom_liquid.name",
+  "tag": "section",
+  "class": "custom-liquid-section",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "liquid_code",
+      "label": "t:sections.custom_liquid.code"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.custom_liquid.name"
+    }
+  ]
+}
+{% endschema %}

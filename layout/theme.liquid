@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="{{ settings.text_direction | default: 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  {% render 'head-meta' %}
+  {% render 'head-schema' %}
+
+  {%- if settings.favicon -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32 }}">
+  {%- endif -%}
+
+  <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+  <link rel="dns-prefetch" href="https://productreviews.shopifycdn.com">
+
+  {%- comment -%} Font preloading {%- endcomment -%}
+  {%- unless settings.type_heading_font.system? -%}
+    <link rel="preload" href="{{ settings.type_heading_font | font_url }}" as="font" type="font/woff2" crossorigin>
+  {%- endunless -%}
+  {%- unless settings.type_body_font.system? -%}
+    <link rel="preload" href="{{ settings.type_body_font | font_url }}" as="font" type="font/woff2" crossorigin>
+  {%- endunless -%}
+
+  {%- comment -%} Font face declarations {%- endcomment -%}
+  <style>
+    {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+    {{ settings.type_body_font | font_face: font_display: 'swap' }}
+
+    :root {
+      --font-heading-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+      --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+      --font-heading-weight: {{ settings.type_heading_font.weight }};
+      --font-heading-style: {{ settings.type_heading_font.style }};
+      --heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+      --body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+      --page-width: {{ settings.page_width }}px;
+      --section-spacing: {{ settings.section_spacing }}px;
+
+      --color-primary-dark: {{ settings.color_primary_dark }};
+      --color-accent-teal: {{ settings.color_accent_teal }};
+      --color-accent-coral: {{ settings.color_accent_coral }};
+      --color-bg-sand: {{ settings.color_bg_sand }};
+      --color-bg-seafoam: {{ settings.color_bg_seafoam }};
+      --color-text: {{ settings.color_text }};
+      --color-text-muted: {{ settings.color_text_muted }};
+      --color-heading: {{ settings.color_primary_dark }};
+      --color-border: {{ settings.color_border }};
+    }
+  </style>
+
+  {%- comment -%} Critical CSS {%- endcomment -%}
+  <style>{% render 'critical-css' %}</style>
+
+  {%- comment -%} Main stylesheet {%- endcomment -%}
+  <link rel="stylesheet" href="{{ 'base.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-product-card.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="{{ 'base.css' | asset_url }}"></noscript>
+
+  {{ content_for_header }}
+
+  <script>
+    window.Shopify = window.Shopify || {};
+    window.Shopify.routes = {
+      root: '{{ routes.root_url }}',
+      cart_url: '{{ routes.cart_url }}',
+      cart_add_url: '{{ routes.cart_add_url }}',
+      cart_change_url: '{{ routes.cart_change_url }}',
+      cart_update_url: '{{ routes.cart_update_url }}',
+      search_url: '{{ routes.search_url }}'
+    };
+    window.Shopify.moneyFormat = {{ shop.money_format | json }};
+  </script>
+</head>
+
+<body class="template-{{ template | replace: '.', '-' }}">
+  <a href="#MainContent" class="skip-to-content">{{ 'general.accessibility.skip_to_content' | t }}</a>
+
+  {% sections 'header-group' %}
+
+  <main id="MainContent" role="main" tabindex="-1">
+    {{ content_for_layout }}
+  </main>
+
+  {% sections 'footer-group' %}
+
+  <div class="overlay" data-overlay></div>
+
+  {% render 'exit-intent', heading: 'Get 10% off your first order', subheading: 'Join our newsletter for exclusive deals and ocean conservation updates.', incentive: 'Use code REEF10 at checkout' %}
+
+  {% render 'cart-drawer' %}
+
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+  <script src="{{ 'search.js' | asset_url }}" defer></script>
+  <script src="{{ 'animations.js' | asset_url }}" defer></script>
+</body>
+</html>

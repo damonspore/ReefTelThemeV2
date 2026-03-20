@@ -1,0 +1,19 @@
+node_modules/
+.env
+.env.*
+*.log
+
+# Shopify theme editor overrides (dev store specific)
+config/settings_data.json
+
+# Cursor/IDE
+.cursor/
+.agents/
+agent-transcripts/
+mcps/
+skills-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,236 @@
+<style>
+  .login-page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .login-page__title {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .login-page__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .login-page__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    align-items: center;
+  }
+
+  .login-page__forgot {
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-teal);
+    font-weight: 600;
+  }
+
+  .login-page__forgot:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .login-page__divider {
+    text-align: center;
+    margin: var(--space-2xl) 0;
+    position: relative;
+  }
+
+  .login-page__divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .login-page__divider-text {
+    position: relative;
+    background: var(--color-bg);
+    padding: 0 var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .login-page__register {
+    text-align: center;
+  }
+
+  .login-page__register-link {
+    color: var(--color-accent-teal);
+    font-weight: 600;
+  }
+
+  .login-page__register-link:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .login-page__recover {
+    display: none;
+  }
+
+  .login-page__recover.is-active {
+    display: block;
+  }
+
+  .login-page__recover-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .login-page__recover-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+  }
+
+  .login-page__back-link {
+    display: inline-block;
+    margin-top: var(--space-lg);
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-teal);
+    font-weight: 600;
+    text-align: center;
+    width: 100%;
+  }
+
+  .login-page__back-link:hover {
+    color: var(--color-accent-teal-hover);
+  }
+
+  .login-page__errors {
+    padding: var(--space-md);
+    background-color: #FEF2F2;
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-md);
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-lg);
+  }
+</style>
+
+<div class="login-page">
+  <div id="LoginForm" data-login-form>
+    <h1 class="login-page__title">{{ 'customer.login.title' | t }}</h1>
+
+    {%- if form.errors -%}
+      <div class="login-page__errors" role="alert">
+        {{ form.errors | default_errors }}
+      </div>
+    {%- endif -%}
+
+    {% form 'customer_login' %}
+      <div class="login-page__form">
+        <div class="form-field">
+          <label for="CustomerEmail" class="form-label">{{ 'customer.login.email' | t }}</label>
+          <input
+            type="email"
+            id="CustomerEmail"
+            name="customer[email]"
+            autocomplete="email"
+            autocapitalize="off"
+            class="form-input"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="CustomerPassword" class="form-label">{{ 'customer.login.password' | t }}</label>
+          <input
+            type="password"
+            id="CustomerPassword"
+            name="customer[password]"
+            autocomplete="current-password"
+            class="form-input"
+            required
+          >
+        </div>
+
+        <div class="login-page__actions">
+          <button type="submit" class="btn btn--primary btn--full">
+            {{ 'customer.login.submit' | t }}
+          </button>
+          <a href="#recover" class="login-page__forgot" data-toggle-recover>
+            {{ 'customer.login.forgot_password' | t }}
+          </a>
+        </div>
+      </div>
+    {% endform %}
+
+    <div class="login-page__divider">
+      <span class="login-page__divider-text">or</span>
+    </div>
+
+    <p class="login-page__register">
+      <a href="{{ routes.account_register_url }}" class="login-page__register-link">
+        {{ 'customer.login.create_account' | t }}
+      </a>
+    </p>
+  </div>
+
+  <div id="RecoverForm" class="login-page__recover" data-recover-form>
+    <h1 class="login-page__title">{{ 'customer.reset_password.title' | t }}</h1>
+    <p class="login-page__recover-text">{{ 'customer.reset_password.success' | t }}</p>
+
+    {% form 'recover_customer_password' %}
+      <div class="login-page__recover-form">
+        <div class="form-field">
+          <label for="RecoverEmail" class="form-label">{{ 'customer.reset_password.email' | t }}</label>
+          <input
+            type="email"
+            id="RecoverEmail"
+            name="email"
+            autocomplete="email"
+            autocapitalize="off"
+            class="form-input"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full">
+          {{ 'customer.reset_password.submit' | t }}
+        </button>
+      </div>
+    {% endform %}
+
+    <a href="#login" class="login-page__back-link" data-toggle-login>
+      &larr; {{ 'customer.login.title' | t }}
+    </a>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const loginForm = document.querySelector('[data-login-form]');
+    const recoverForm = document.querySelector('[data-recover-form]');
+    const toggleRecover = document.querySelector('[data-toggle-recover]');
+    const toggleLogin = document.querySelector('[data-toggle-login]');
+
+    if (toggleRecover) {
+      toggleRecover.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginForm.style.display = 'none';
+        recoverForm.classList.add('is-active');
+      });
+    }
+
+    if (toggleLogin) {
+      toggleLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        recoverForm.classList.remove('is-active');
+        loginForm.style.display = '';
+      });
+    }
+
+    if (window.location.hash === '#recover') {
+      loginForm.style.display = 'none';
+      recoverForm.classList.add('is-active');
+    }
+  })();
+</script>

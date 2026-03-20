@@ -1,0 +1,164 @@
+{%- liquid
+  assign video_url = section.settings.video_url
+-%}
+
+<section class="video-embed section-spacing">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="video-embed__heading text-center">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if video_url != blank -%}
+      <div class="video-embed__wrapper" data-video-facade>
+        {%- if video_url.type == 'youtube' -%}
+          <button
+            class="video-embed__facade"
+            data-video-id="{{ video_url.id }}"
+            data-video-type="youtube"
+            aria-label="Play video"
+            type="button"
+          >
+            <img
+              src="https://img.youtube.com/vi/{{ video_url.id }}/hqdefault.jpg"
+              alt="{{ section.settings.heading | default: 'Video thumbnail' }}"
+              class="video-embed__thumbnail"
+              loading="lazy"
+              width="480"
+              height="360"
+            >
+            <span class="video-embed__play" aria-hidden="true">
+              <svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24L27 14v20" fill="white"/></svg>
+            </span>
+          </button>
+        {%- elsif video_url.type == 'vimeo' -%}
+          <button
+            class="video-embed__facade"
+            data-video-id="{{ video_url.id }}"
+            data-video-type="vimeo"
+            aria-label="Play video"
+            type="button"
+          >
+            <div class="video-embed__thumbnail video-embed__thumbnail--placeholder"></div>
+            <span class="video-embed__play" aria-hidden="true">
+              <svg width="68" height="48" viewBox="0 0 68 48"><rect width="68" height="48" rx="10" fill="#1AB7EA"/><path d="M45 24L27 14v20" fill="white"/></svg>
+            </span>
+          </button>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.video_embed.name",
+  "tag": "section",
+  "class": "video-embed-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.video_embed.heading"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "t:sections.video_embed.video_url",
+      "accept": ["youtube", "vimeo"]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.video_embed.name"
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.video-embed__heading {
+  margin-bottom: var(--space-2xl);
+}
+
+.video-embed__wrapper {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: #000;
+}
+
+.video-embed__facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background: #000;
+}
+
+.video-embed__thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-embed__thumbnail--placeholder {
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, #0A3D5C 100%);
+}
+
+.video-embed__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.video-embed__facade:hover .video-embed__play {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.video-embed__wrapper iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+{% endstylesheet %}
+
+{% javascript %}
+document.querySelectorAll('[data-video-facade]').forEach(function(wrapper) {
+  const btn = wrapper.querySelector('.video-embed__facade');
+  if (!btn) return;
+
+  btn.addEventListener('click', function() {
+    const id = btn.getAttribute('data-video-id');
+    const type = btn.getAttribute('data-video-type');
+    let src = '';
+
+    if (type === 'youtube') {
+      src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    } else if (type === 'vimeo') {
+      src = 'https://player.vimeo.com/video/' + id + '?autoplay=1';
+    }
+
+    if (src) {
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('src', src);
+      iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('title', 'Video');
+      wrapper.innerHTML = '';
+      wrapper.style.aspectRatio = '16 / 9';
+      wrapper.style.position = 'relative';
+      wrapper.appendChild(iframe);
+    }
+  });
+});
+{% endjavascript %}

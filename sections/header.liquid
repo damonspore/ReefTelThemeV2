@@ -1,0 +1,797 @@
+{%- liquid
+  assign logo_width = section.settings.logo_width | default: 120
+-%}
+
+<header class="header" data-header>
+  <div class="header__wrapper page-width">
+    {%- comment -%} Mobile menu toggle {%- endcomment -%}
+    <button class="header__menu-toggle" data-mobile-menu-toggle aria-label="{{ 'general.accessibility.open_menu' | t }}" aria-expanded="false" aria-controls="MobileNav">
+      {% render 'icon', name: 'menu', size: 24 %}
+    </button>
+
+    {%- comment -%} Logo {%- endcomment -%}
+    <div class="header__logo">
+      <a href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+        {%- if section.settings.logo -%}
+          <img
+            src="{{ section.settings.logo | image_url: width: logo_width | times: 2 }}"
+            alt="{{ shop.name }}"
+            width="{{ logo_width }}"
+            height="{{ logo_width | divided_by: section.settings.logo.aspect_ratio }}"
+            loading="eager"
+          >
+        {%- else -%}
+          <span class="header__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    {%- comment -%} Desktop navigation {%- endcomment -%}
+    <nav class="header__nav" aria-label="Main navigation">
+      {%- if section.settings.menu != blank -%}
+        <ul class="header__nav-list" role="list">
+          {%- for link in section.settings.menu.links -%}
+            <li class="header__nav-item{% if link.links.size > 0 %} header__nav-item--has-dropdown{% endif %}">
+              {%- if link.links.size > 0 -%}
+                <button class="header__nav-link" aria-expanded="false" aria-controls="HeaderDropdown-{{ forloop.index }}">
+                  {{ link.title }}
+                  {% render 'icon', name: 'chevron-down', size: 14 %}
+                </button>
+                <div class="header__dropdown" id="HeaderDropdown-{{ forloop.index }}" aria-hidden="true">
+                  <div class="header__dropdown-inner page-width">
+                    <ul class="header__dropdown-list" role="list">
+                      {%- for child_link in link.links -%}
+                        <li>
+                          <a href="{{ child_link.url }}" class="header__dropdown-link{% if child_link.current %} header__dropdown-link--active{% endif %}">
+                            {{ child_link.title }}
+                          </a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                </div>
+              {%- else -%}
+                <a href="{{ link.url }}" class="header__nav-link{% if link.current %} header__nav-link--active{% endif %}">
+                  {{ link.title }}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </nav>
+
+    {%- comment -%} Header icons (search, account, cart) {%- endcomment -%}
+    <div class="header__icons">
+      {%- if section.settings.show_search -%}
+        <button class="header__icon" data-search-toggle aria-label="{{ 'header.search' | t }}">
+          {% render 'icon', name: 'search', size: 22 %}
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" class="header__icon" aria-label="{{ 'header.account' | t }}">
+          {% render 'icon', name: 'account', size: 22 %}
+        </a>
+      {%- endif -%}
+
+      <button class="header__icon header__cart-icon" data-cart-drawer-toggle aria-label="{{ 'general.accessibility.open_cart' | t }}">
+        {% render 'icon', name: 'cart', size: 22 %}
+        <span class="header__cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </button>
+    </div>
+  </div>
+
+  {%- comment -%} Mobile navigation {%- endcomment -%}
+  <nav class="mobile-nav" id="MobileNav" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="mobile-nav__header">
+      <span class="mobile-nav__title">{{ 'header.menu' | t }}</span>
+      <button class="mobile-nav__close" data-mobile-menu-close aria-label="{{ 'general.accessibility.close_menu' | t }}">
+        {% render 'icon', name: 'close', size: 24 %}
+      </button>
+    </div>
+    {%- if section.settings.menu != blank -%}
+      <ul class="mobile-nav__list" role="list">
+        {%- for link in section.settings.menu.links -%}
+          <li class="mobile-nav__item">
+            {%- if link.links.size > 0 -%}
+              <details class="mobile-nav__details">
+                <summary class="mobile-nav__link">
+                  {{ link.title }}
+                  {% render 'icon', name: 'chevron-down', size: 16 %}
+                </summary>
+                <ul class="mobile-nav__sublist" role="list">
+                  {%- for child_link in link.links -%}
+                    <li>
+                      <a href="{{ child_link.url }}" class="mobile-nav__sublink">{{ child_link.title }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}" class="mobile-nav__link">{{ link.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <div class="mobile-nav__footer">
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" class="mobile-nav__account">
+          {% render 'icon', name: 'account', size: 20 %}
+          {%- if customer -%}{{ 'header.account' | t }}{%- else -%}{{ 'header.log_in' | t }}{%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </nav>
+
+  {%- comment -%} Search overlay {%- endcomment -%}
+  <div class="search-overlay" id="SearchOverlay" aria-hidden="true" role="search">
+    <div class="search-overlay__inner page-width">
+      <form action="{{ routes.search_url }}" method="get" class="search-overlay__form" role="search">
+        <input type="hidden" name="type" value="product,article,page">
+        <input
+          type="search"
+          name="q"
+          class="search-overlay__input"
+          placeholder="{{ 'general.search.placeholder' | t }}"
+          autocomplete="off"
+          aria-label="{{ 'header.search' | t }}"
+          data-search-input
+        >
+        <button type="submit" class="search-overlay__submit" aria-label="{{ 'general.search.submit' | t }}">
+          {% render 'icon', name: 'search', size: 22 %}
+        </button>
+        <button type="button" class="search-overlay__close" data-search-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close', size: 22 %}
+        </button>
+      </form>
+      <div class="search-overlay__results" data-search-results aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "shopify-section-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sections.header.logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:sections.header.logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "default": 120,
+      "unit": "px"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:sections.header.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "t:sections.header.enable_sticky",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sections.header.show_search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "t:sections.header.show_account",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+
+.header.is-scrolled {
+  box-shadow: var(--shadow-md);
+}
+
+.header.is-hidden {
+  transform: translateY(-100%);
+}
+
+.header__wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  gap: var(--space-lg);
+}
+
+.header__menu-toggle {
+  display: none;
+}
+
+.header__logo a {
+  display: flex;
+  align-items: center;
+}
+
+.header__logo-text {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.header__nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.header__nav-list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.header__nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  padding: var(--space-sm) 0;
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.header__nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-accent-teal);
+  transform: scaleX(0);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.header__nav-link:hover::after,
+.header__nav-link--active::after {
+  transform: scaleX(1);
+}
+
+.header__nav-item--has-dropdown {
+  position: relative;
+}
+
+.header__dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-md);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast) var(--ease-out);
+  z-index: var(--z-dropdown);
+}
+
+.header__nav-item--has-dropdown:hover .header__dropdown,
+.header__nav-link[aria-expanded="true"] + .header__dropdown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.header__dropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.header__dropdown-link {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast);
+}
+
+.header__dropdown-link:hover {
+  background-color: var(--color-bg-sand);
+}
+
+.header__icons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.header__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  transition: color var(--duration-fast);
+}
+
+.header__icon:hover {
+  color: var(--color-accent-teal);
+}
+
+.header__cart-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-accent-coral);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  padding: 0 4px;
+}
+
+/* Mobile nav */
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  max-width: 85vw;
+  height: 100vh;
+  background-color: var(--color-bg);
+  z-index: var(--z-drawer);
+  transform: translateX(-100%);
+  transition: transform var(--duration-base) var(--ease-out);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav[aria-hidden="false"] {
+  transform: translateX(0);
+}
+
+.mobile-nav__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav__title {
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+}
+
+.mobile-nav__list {
+  padding: var(--space-md);
+  flex: 1;
+}
+
+.mobile-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) 0;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav__details summary {
+  list-style: none;
+}
+
+.mobile-nav__details summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-nav__sublist {
+  padding: 0 0 var(--space-md) var(--space-lg);
+}
+
+.mobile-nav__sublink {
+  display: block;
+  padding: var(--space-sm) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.mobile-nav__footer {
+  padding: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.mobile-nav__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 500;
+}
+
+/* Search overlay */
+.search-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--color-bg);
+  z-index: var(--z-modal);
+  padding: var(--space-xl) 0;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform var(--duration-base) var(--ease-out),
+              opacity var(--duration-base) var(--ease-out),
+              visibility var(--duration-base) var(--ease-out);
+}
+
+.search-overlay[aria-hidden="false"] {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.search-overlay__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.search-overlay__input {
+  flex: 1;
+  padding: var(--space-md);
+  font-size: var(--font-size-lg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sand);
+}
+
+.search-overlay__input:focus {
+  outline: none;
+  border-color: var(--color-accent-teal);
+}
+
+.search-overlay__results {
+  margin-top: var(--space-lg);
+}
+
+/* Cart drawer */
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 90vw;
+  height: 100vh;
+  background-color: var(--color-bg);
+  z-index: var(--z-drawer);
+  transform: translateX(100%);
+  transition: transform var(--duration-base) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-drawer[aria-hidden="false"] {
+  transform: translateX(0);
+}
+
+.cart-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cart-drawer__title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.cart-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-lg);
+}
+
+.cart-drawer__shipping-bar {
+  margin-bottom: var(--space-lg);
+}
+
+.cart-drawer__shipping-text {
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.cart-drawer__shipping-text--success {
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.cart-drawer__progress {
+  height: 4px;
+  background-color: var(--color-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.cart-drawer__progress-fill {
+  height: 100%;
+  background-color: var(--color-accent-teal);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.cart-drawer__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.cart-drawer__item {
+  display: grid;
+  grid-template-columns: 75px 1fr auto;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.cart-drawer__item-image img {
+  border-radius: var(--radius-sm);
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+}
+
+.cart-drawer__item-title {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cart-drawer__item-variant {
+  font-size: var(--font-size-xs);
+  margin-top: 2px;
+}
+
+.cart-drawer__item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-sm);
+}
+
+.cart-drawer__quantity {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.cart-drawer__quantity button {
+  padding: var(--space-xs) var(--space-sm);
+  display: flex;
+  align-items: center;
+}
+
+.cart-drawer__quantity input {
+  width: 36px;
+  text-align: center;
+  border: none;
+  font-size: var(--font-size-sm);
+  -moz-appearance: textfield;
+}
+
+.cart-drawer__quantity input::-webkit-outer-spin-button,
+.cart-drawer__quantity input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.cart-drawer__item-price {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.cart-drawer__item-remove {
+  color: var(--color-text-muted);
+  padding: var(--space-xs);
+}
+
+.cart-drawer__item-remove:hover {
+  color: var(--color-error);
+}
+
+.cart-drawer__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  height: 100%;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cart-drawer__footer {
+  padding: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cart-drawer__subtotal {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.cart-drawer__note {
+  font-size: var(--font-size-xs);
+}
+
+.cart-drawer__discount {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
+}
+
+.cart-drawer__view-cart {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+}
+
+@media screen and (max-width: 989px) {
+  .header__nav { display: none; }
+  .header__menu-toggle { display: flex; }
+}
+{% endstylesheet %}
+
+{% javascript %}
+const Header = {
+  init() {
+    this.header = document.querySelector('[data-header]');
+    if (!this.header) return;
+
+    this.lastScrollY = 0;
+    this.isSticky = this.header.querySelector('[id]') !== null;
+
+    this._bindEvents();
+  },
+
+  _bindEvents() {
+    window.addEventListener('scroll', this._onScroll.bind(this), { passive: true });
+
+    const mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
+    const mobileClose = document.querySelector('[data-mobile-menu-close]');
+    const mobileNav = document.getElementById('MobileNav');
+    const overlay = document.querySelector('[data-overlay]');
+
+    if (mobileToggle && mobileNav) {
+      mobileToggle.addEventListener('click', () => this._toggleMobile(true));
+    }
+    if (mobileClose) {
+      mobileClose.addEventListener('click', () => this._toggleMobile(false));
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        this._toggleMobile(false);
+        this._toggleCart(false);
+        this._toggleSearch(false);
+      });
+    }
+
+    const cartToggle = document.querySelector('[data-cart-drawer-toggle]');
+    const cartClose = document.querySelector('[data-cart-drawer-close]');
+    if (cartToggle) cartToggle.addEventListener('click', () => this._toggleCart(true));
+    if (cartClose) cartClose.addEventListener('click', () => this._toggleCart(false));
+
+    const searchToggle = document.querySelector('[data-search-toggle]');
+    const searchClose = document.querySelector('[data-search-close]');
+    if (searchToggle) searchToggle.addEventListener('click', () => this._toggleSearch(true));
+    if (searchClose) searchClose.addEventListener('click', () => this._toggleSearch(false));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this._toggleMobile(false);
+        this._toggleCart(false);
+        this._toggleSearch(false);
+      }
+    });
+  },
+
+  _onScroll() {
+    const scrollY = window.scrollY;
+    this.header.classList.toggle('is-scrolled', scrollY > 10);
+    if (scrollY > this.lastScrollY && scrollY > 200) {
+      this.header.classList.add('is-hidden');
+    } else {
+      this.header.classList.remove('is-hidden');
+    }
+    this.lastScrollY = scrollY;
+  },
+
+  _toggleMobile(open) {
+    const nav = document.getElementById('MobileNav');
+    const overlay = document.querySelector('[data-overlay]');
+    const toggle = document.querySelector('[data-mobile-menu-toggle]');
+    if (!nav) return;
+
+    nav.setAttribute('aria-hidden', String(!open));
+    if (overlay) overlay.classList.toggle('is-active', open);
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  },
+
+  _toggleCart(open) {
+    const drawer = document.getElementById('CartDrawer');
+    const overlay = document.querySelector('[data-overlay]');
+    if (!drawer) return;
+
+    drawer.setAttribute('aria-hidden', String(!open));
+    if (overlay) overlay.classList.toggle('is-active', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  },
+
+  _toggleSearch(open) {
+    const search = document.getElementById('SearchOverlay');
+    const overlay = document.querySelector('[data-overlay]');
+    if (!search) return;
+
+    search.setAttribute('aria-hidden', String(!open));
+    if (overlay) overlay.classList.toggle('is-active', open);
+    if (open) {
+      const input = search.querySelector('[data-search-input]');
+      if (input) input.focus();
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => Header.init());
+{% endjavascript %}
